@@ -1,5 +1,19 @@
 # 更新日志 / Changelog
 
+## [1.4.7] - 2026-11-29
+
+### 中文
+
+**修复**
+- README 补充完整英文说明（中文在上、英文在下），恢复 npm / GitHub 说明页缺失的英文内容
+- README 同步 1.4.6 的选中文本搜索设置、历史单条删除与 history API 参数
+
+### English
+
+**Fixed**
+- Added a complete English README section (Chinese first, English below), restoring the missing English content on the npm / GitHub description pages
+- Synced the README with the 1.4.6 selection-search settings, single-entry history removal and history API parameters
+
 ## [1.4.6] - 2026-11-24
 
 对比上一正式版 1.4.5-fix1 的更新。
