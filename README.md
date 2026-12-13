@@ -96,7 +96,7 @@ Harness 里的一个搜索面板，包含三个模式：**答疑**、**百科**�
 插件通过 DSH 0.3 自带的 `ctx.sidebarRightTabs` 在**宿主右侧栏**注册「AI 搜索」页签类型，
 以同一份搜索界面嵌在侧边栏里：
 
-- 从右侧栏引导卡或加号打开「AI 搜索」；同一面板内重复打开会复用已有页签
+- 从右侧栏引导卡或加号打开「AI 搜索」；可以像浏览器一样多开，各自保留输入、模式与结果
 - 页签左侧是一列竖向搜索引擎按钮：**AI 搜索（默认）/ 百度 / 必应 / Google / 搜狗**，以及设置里添加的自定义引擎
 - AI 搜索的结果、来源、图片、浏览卡片，点击后默认在右侧栏的浏览器标签页里打开；也可改成系统默认浏览器
 - 设置里关闭「右侧栏「AI 搜索」页签」后，不再注册页签；左侧栏面板 + 主页面照常可用
@@ -107,7 +107,7 @@ Harness 里的一个搜索面板，包含三个模式：**答疑**、**百科**�
 The plugin registers an "AI Search" tab type in the **host's right sidebar** through DSH 0.3's built-in
 `ctx.sidebarRightTabs`, embedding the same UI:
 
-- Open it from the right sidebar guide or the add control; reopening in the same pane focuses the existing tab
+- Open it from the right sidebar guide or the add control; multiple tabs can stay open with independent input, mode and results
 - The tab has a vertical engine rail: **AI Search (default) / Baidu / Bing / Google / Sogou** plus custom engines from Settings
 - Results, sources, images and browse cards open in the right sidebar browser by default; Settings can switch to the system browser
 - Turning off "Right sidebar AI Search tab" stops registering the tab; the left panel and main page keep working

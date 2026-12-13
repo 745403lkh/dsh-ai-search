@@ -390,7 +390,7 @@
         betterSidebarTabTitle: 'AI 搜索',
         betterSidebarTabDesc: '搜索网页并整理结果',
         betterSidebarLabel: '右侧栏「AI 搜索」页签',
-        betterSidebarHint: '在 DSH 右侧栏注册「AI 搜索」页签，带引擎栏与结果侧开；服务不可用时自动忽略。',
+        betterSidebarHint: '在 DSH 右侧栏注册「AI 搜索」页签，支持多开、引擎栏与结果侧开；服务不可用时自动忽略。',
         betterSidebarMissing: '未检测到右侧栏页签服务（DSH 版本不支持时自动忽略）',
         openLinksLabel: '结果链接默认在侧边栏浏览器打开',
         openLinksHint: '关闭后，点击结果改用系统默认浏览器打开。',
@@ -605,7 +605,7 @@
         betterSidebarTabTitle: 'AI Search',
         betterSidebarTabDesc: 'Search the web with AI curation',
         betterSidebarLabel: 'Right sidebar AI Search tab',
-        betterSidebarHint: 'Registers an AI Search tab in the DSH right sidebar with the engine rail and side-opening results; ignored when unavailable.',
+        betterSidebarHint: 'Registers an AI Search tab in the DSH right sidebar with multiple tabs, the engine rail and side-opening results; ignored when unavailable.',
         betterSidebarMissing: 'Right sidebar tab service not detected (ignored when unsupported)',
         openLinksLabel: 'Open result links in the sidebar browser',
         openLinksHint: 'Turn off to open results with the system browser instead.',
@@ -4367,6 +4367,7 @@
                   tabs.register({
                     id: NS + ':native',
                     kind: NS,
+                    multiple: true,
                     keepMounted: true,
                     title: function () {
                       return dictLabel('betterSidebarTabTitle')
