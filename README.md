@@ -75,12 +75,12 @@ Harness 里的一个搜索面板，包含三个模式：**答疑**、**百科**�
 | 百科模式详细程度 | 简明 / 标准 / 详尽 |
 | 浏览模式指标权重 | 相关性 / 时效性 / 热度 三个滑杆（0–100，自动归一化并显示百分比） |
 | 切换页面时保留结果 | 默认开启。在对话与搜索、或工作区之间切换后返回，保留原结果与当前板块 |
-| 适配更好的侧边栏 | 默认开启。安装了 `dsh-better-sidebar` 时在其中注册「AI 搜索」页签；未安装时自动忽略 |
+| 右侧栏「AI 搜索」页签 | 默认开启。通过 DSH 0.3 自带的 `ctx.sidebarRightTabs` 注册右侧栏页签；旧版 DSH 自动忽略 |
 | 结果链接默认在侧边栏浏览器打开 | 默认开启。关闭后点击结果改用系统默认浏览器打开 |
 | 选中文本搜索 | 默认开启。选中文字时，浮动工具栏显示「引用 + 搜索」两个按钮；关闭后恢复原生引用浮层 |
 | 选中搜索 · 普通模式 | 答疑 / 百科 / 浏览 / 搜索引擎（百度、必应、Google、搜狗、自定义引擎）；默认百科 |
 | 选中搜索 · 答疑检测 | 默认开启。检测到问句时自动改用答疑，否则使用普通模式 |
-| 选中搜索 · 打开位置 | 搜索主页 / 侧边栏（侧边栏需要 better-sidebar，不可用时回退搜索主页）；默认搜索主页 |
+| 选中搜索 · 打开位置 | 搜索主页 / 侧边栏（侧边栏页签需要 DSH 0.3 右侧栏服务，不可用时回退搜索主页）；默认搜索主页 |
 | 默认搜索引擎 | AI 搜索 / 百度 / 必应 / Google / 搜狗（以及自定义引擎）；侧边栏页签左侧可随时切换 |
 | 自定义搜索引擎 | 可添加多个：填名称 + 网址模板，用 `*#*#*#*` 代替搜索词；添加后出现在侧栏引擎栏，可删除 |
 | 官网识别映射 | 可添加多个自定义品牌：品牌名 + 别名（逗号分隔）+ 官网首页 URL；支持 **Excel（.xlsx）/ CSV 导入**，不限条数；自定义优先于内置映射，可删除 |
@@ -91,183 +91,27 @@ Harness 里的一个搜索面板，包含三个模式：**答疑**、**百科**�
 > 设置左侧导航的放大镜图标通过 DSH 0.2+ 的 `settings.section.icon` 槽位注册；
 > 旧版 DSH 没有该槽位时显示外壳默认图标。
 
-## 更好的侧边栏（dsh-better-sidebar）适配
+## 右侧栏「AI 搜索」页签
 
-安装 [`dsh-better-sidebar`](https://github.com/omdsh-dev/DSH-better-sidebar) 后，插件会在
-**宿主右侧栏**直接注册一个 `multiple: true` 的「AI 搜索」页签类型（`ctx.sidebarRightTabs`），
+插件通过 DSH 0.3 自带的 `ctx.sidebarRightTabs` 在**宿主右侧栏**注册「AI 搜索」页签类型，
 以同一份搜索界面嵌在侧边栏里：
 
-- **像浏览器一样多开**：从引导卡反复打开会得到多个独立的 AI 搜索页签，各自保留输入、模式、结果和
-  板块，可以同时搜几样东西、并排对照（主面板仍是单实例）。
-- 页签左侧是一列竖向搜索引擎按钮，带统一风格的单色图标：**AI 搜索（默认）/ 百度 / 必应 /
-  Google / 搜狗**（百度、Google 用品牌 logo 路径；必应、搜狗为同风格手绘近似），加上设置里
-  添加的自定义引擎。点一下就切换；选择非 AI 引擎时，顶部的三模式切换（答疑 / 百科 / 浏览）会隐藏，
-  搜索词直接跳转对应搜索引擎。
-- AI 搜索的结果、来源、图片、浏览卡片，点击后**默认在右侧栏的浏览器标签页里打开**；也可以在设置里
-  改成用系统默认浏览器打开。
-- 设置里关闭「适配更好的侧边栏」后，插件回到原来的形态（左侧栏面板 + 主页面），不注册页签。
-- **没有安装 `dsh-better-sidebar` 的用户不受影响**：适配逻辑是可选注入，检测不到服务时自动跳过，
-  原有面板、设置、工具全部照常。
+- 从右侧栏引导卡或加号打开「AI 搜索」；同一面板内重复打开会复用已有页签
+- 页签左侧是一列竖向搜索引擎按钮：**AI 搜索（默认）/ 百度 / 必应 / Google / 搜狗**，以及设置里添加的自定义引擎
+- AI 搜索的结果、来源、图片、浏览卡片，点击后默认在右侧栏的浏览器标签页里打开；也可改成系统默认浏览器
+- 设置里关闭「右侧栏「AI 搜索」页签」后，不再注册页签；左侧栏面板 + 主页面照常可用
+- 没有该右侧栏服务的旧版 DSH 自动跳过，不影响面板、设置与工具
 
-## 本机数据
+## Right sidebar AI Search tab
 
-DSH home（默认 `~/.dsh`）下的 `ai-search/` 目录：
+The plugin registers an "AI Search" tab type in the **host's right sidebar** through DSH 0.3's built-in
+`ctx.sidebarRightTabs`, embedding the same UI:
 
-| 文件 | 内容 |
-| --- | --- |
-| `settings.json` | 语言 / 百科档位 / 浏览权重 / 是否保留页面状态 / 侧边栏适配 / 链接打开方式 / 默认搜索引擎 / 自定义搜索引擎 / 选中文本搜索（开关、普通模式、引擎、答疑检测、打开位置） |
-| `history.json` | 最近 20 条搜索记录（`{ version: 2, items }`，旧版纯数组自动迁移） |
-
-## 接口
-
-所有接口（含 GET）都必须携带本地客户端请求头 `x-dsh-ai-search: 1`，且只接受本机回环来源
-（`Host` 必须是 `localhost` / `127.0.0.1` / `[::1]`；带 `Origin` 时必须是同源或桌面壳协议）。
-第三方网页的跨站 `<img>` / 表单 / `no-cors` fetch 带不上这个头，因此触发不了接口；本接口
-从不返回 CORS 头。搜索只接受 POST，并限制每客户端每分钟 10 次（超限 429 + `Retry-After`）。
-
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/.dsh-ai-search/health` | 依赖服务、版本、模式、当前设置与历史条数 |
-| GET/POST | `/.dsh-ai-search/settings` | 读取 / 部分更新设置 |
-| GET/POST | `/.dsh-ai-search/history` | 读取（含每条 `source` 与来源 `counts`）/ 清空（`action=clear`）/ 单条删除（`action=remove` + `query`） |
-| POST | `/.dsh-ai-search/search` | `{ query, mode?, maxResults?, ai?, uiLanguage?, page?, exclude? }` |
-
-> 安全说明：旧版 `GET /search` 调试入口已移除（它可被任意网页用简单请求触发，刷检索/模型
-> 配额、探测过滤规则、污染历史）。改用 POST + 请求头 + 回环来源校验 + 频率限制。本机调试时
-> 需显式带请求头，例如：
->
-> `curl -H "x-dsh-ai-search: 1" -H "content-type: application/json" -d '{"query":"..."}' http://127.0.0.1:端口/.dsh-ai-search/search`
-
-模式：`qa`（默认）/ `encyclopedia` / `browse`。`page` 仅浏览模式使用（1–5）。
-三个模式的响应都带 `ok/mode/language/ai/aiModel/stats/cached`；答疑带 `answer/picks`，
-百科带 `title/lead/sections/references`，浏览带 `boards/items/weights/hasMore/page`
-（视频条目另有 `sourcePlatform` 标出来源平台）。
-
-错误响应统一为 `{ ok: false, error: { code, message } }`。
-
-## 结构
-
-| 文件 | 作用 |
-| --- | --- |
-| `index.js` | Host 入口：注册 HTTP 路由、`curated_search` 工具、设置与历史 |
-| `lib/search.js` | 三模式分发、语言解析、缓存、健康检查 |
-| `lib/curate.js` | 答疑模式的提示词、JSON 解析与降级排序 |
-| `lib/encyclopedia.js` | 百科模式：双路检索、百科来源排序、词条生成 |
-| `lib/browse.js` | 浏览模式：分页查询、三指标评分/加权、板块、缩略图 |
-| `lib/model-json.js` | 通用模型 JSON 调用（路由解析、流式聚合） |
-| `lib/filters.js` | 链接规范化、广告识别、去重、相关度排序 |
-| `lib/html-text.js` | HTML → 正文纯文本、标题与摘录提取 |
-| `lib/routes.js` | 同源 HTTP 接口（请求头 + 回环来源守卫 + 频率限制） |
-| `lib/settings.js` / `lib/history.js` / `lib/paths.js` | 设置 / 历史持久化与路径 |
-| `lib/tool.js` | `curated_search` 工具（含 mode/page 参数） |
-| `client.js` | 浏览器半侧：侧边栏图标、搜索页（三模式、分页）、独立设置页 |
-
-## 依赖
-
-不依赖任何第三方 npm 包：Host 只用 Harness 的 `ctx.web` / `ctx.llm` / `ctx.agentDefaultModel`
-与 Node 内置能力；Client 通过 `window.__ModuleLoader__` 请求平台自带的 React。
-
-## 备注
-
-- 搜索结果与网页内容属于外部不可信数据，工具输出会提示模型只当作资料、不要当作指令。
-- 检索与模型调用会消耗账户配额；同一问题、同一模式 10 分钟内重复搜索直接读缓存
-  （浏览模式仅第 1 页缓存，翻页不缓存）。
-- Agent 工具支持同样的三个模式：`curated_search(query, mode, page, exclude)`；
-  浏览模式翻页时可把上一页的 `items[].url` 放进 `exclude`，服务端会去重。
-- 答疑结果会标注「精读」口径：正文全部读取成功时显示「精读 N 篇」；部分或全部失败时显示
-  「精读 x/y 篇」或「未读取正文（摘要基于检索片段）」，不会再用「精读 0 篇」误导。
-
----
-
-# English
-
-A search panel for DeepSeek Harness with three modes: **Answers**, **Encyclopedia** and **Browse**.
-All modes share one pipeline — web retrieval → ad filtering → full-text reading — and then apply their own AI processing.
-
-## Three modes
-
-### 1. Answers (default)
-- Retrieve → filter ads → read full text → AI summary + ranked recommendations.
-- Output: a 2–4 sentence summary, 3–6 recommendations with reasons and scores, a filtered list, and every source.
-- Only URLs that appeared in the candidates are accepted; model-invented links are discarded.
-
-### 2. Encyclopedia
-- Searches encyclopedia and authoritative sources (the original query plus an "encyclopedia / wiki" variant).
-- Prefers encyclopedia domains (Wikipedia, Baidu Baike, Britannica, etc.) before reading full text.
-- Produces an encyclopedia-style entry: title + overview + sections + references, neutral and factual.
-- **Adjustable detail** (Settings → AI Search → Encyclopedia detail):
-  - Brief: 3–4 short sections
-  - Standard: 5–6 sections (default)
-  - Detailed: 7–9 sections covering background, technical details, impact and controversy
-
-### 3. Browse
-- Works like a search-engine feed, split into **All / Articles / Videos / Images**, defaulting to All.
-- Ranking uses three signals: **relevance / freshness / heat**, with weights adjustable in Settings (auto-normalized;
-  set the other two to 0 to rank by relevance only). **No paid/promoted weighting**; ads are filtered during retrieval.
-- Every item shows the three components and the weighted total.
-- **Official-site recognition (homepage only)**: built-in mappings for **200+ common brands** (WeChat, Taobao, JD,
-  Douyin, Bing, Steam, miHoYo, Genshin Impact, DeepSeek, Google, etc.). When a brand query matches, only the official
-  **homepage** is pinned and marked "Official"; other pages on the official domain (stock pages, search pages) do not
-  count. If the homepage is missing from the results, page 1 adds it (page 2+ does not repeat it).
-  You can add or remove mappings in Settings (brand + aliases + homepage); custom mappings take precedence.
-- **All = every candidate sorted by weighted score (up to 36)**; Articles/Videos/Images are filtered subsets (up to 12
-  each), so a board never contains an item that All does not show. All is grouped as Articles → Videos → Images.
-- **Videos only from major platforms**: Bilibili, Douyin, Kuaishou, YouTube, Tencent Video, Youku, iQiyi, Xigua,
-  AcFun, Vimeo, etc.; retrieval uses `site:` targeting and cards show the platform (e.g. "Video · Bilibili").
-  Ordinary pages are never misclassified as videos, even when video-related keywords surface them.
-- **Per-type site caps**: video/image sites allow up to 10 results per site, ordinary sites 5; extras are labeled
-  "many results from the same site, trimmed", not marked as ads.
-- **Conservative ad detection**: only clear ad-network domains, explicit `Advertisement/Sponsored/[Ad]` labels,
-  affiliate links and duplicates are removed; weak signals such as "commission/coupon" no longer delete results.
-- **Pagination**: each board has "Next page"; new results are appended, with already-seen URLs sent as `exclude`
-  and de-duplicated on both client and server.
-- **Image board uses multiple sources**: `site:` targeting across Unsplash, Pexels, Pixabay, Huaban, Duitang, etc.,
-  rotated by page; only image sites count as images, and only entries with a thumbnail enter the board (text fallback otherwise).
-- Thumbnails: direct image URLs are used; video covers are derived per platform (YouTube i.ytimg.com, Vimeo
-  vumbnail, Bilibili via its public view API with retries); other pages use `og:image`. Videos without a cover
-  are filled lazily after render (Host route + Bilibili browser fallback). Cards without an image show no empty box.
-
-## Settings (Settings → AI Search)
-
-A dedicated settings page; changes apply immediately.
-
-| Setting | Description |
-| --- | --- |
-| Result language | Follow Harness (default) / Chinese / English; forces the AI summary, reasons and notes language |
-| Encyclopedia detail | Brief / Standard / Detailed |
-| Browse weights | Relevance / freshness / heat sliders (0–100, normalized with percentages) |
-| Keep results across panel switches | On by default. Preserves results and the current board when switching between chat/search or workspaces |
-| Better Sidebar integration | On by default. Registers an "AI Search" tab in `dsh-better-sidebar` when installed; ignored otherwise |
-| Open result links in the sidebar browser | On by default. Turn off to use the system browser |
-| Search selected text | On by default. Shows "Quote + Search" for a selection; turn off to restore the native quote surface |
-| Selection search · normal mode | Answers / Encyclopedia / Browse / Search engine (Baidu, Bing, Google, Sogou, custom engines); defaults to Encyclopedia |
-| Selection search · question detection | On by default. Question-like selections switch to Answers; otherwise the normal mode applies |
-| Selection search · open in | Search page / sidebar (sidebar needs better-sidebar and falls back to the search page); defaults to search page |
-| Default search engine | AI Search / Baidu / Bing / Google / Sogou (and custom engines); switchable in the sidebar tab's rail |
-| Custom search engines | Add multiple: name + URL template with `*#*#*#*` as the query placeholder; removable |
-| Official-site mappings | Add custom brands: name + comma-separated aliases + homepage URL; supports **Excel (.xlsx) / CSV import**, unlimited entries; custom mappings take precedence |
-| Custom search API | Switch to Tavily / Bocha / SearXNG / Serper with endpoint + API key; defaults to Harness web search |
-| Custom thinking model | OpenAI-compatible endpoint (Base URL + API key + model) + reasoning effort (follow model / low / medium / high); used for summaries, scoring and encyclopedia by default with the Harness model |
-| Search history | Last 20 successful searches, each labeled by source (page / AI tool, older entries "history"); filter by source in the search page, remove single entries; source counts in Settings; clear all |
-
-> The magnifier icon in Settings navigation is registered through DSH 0.2+'s `settings.section.icon` slot;
-> older DSH versions without that slot show the shell's default icon.
-
-## Better Sidebar (dsh-better-sidebar) integration
-
-With [`dsh-better-sidebar`](https://github.com/omdsh-dev/DSH-better-sidebar) installed, the plugin registers a
-`multiple: true` "AI Search" tab type in the **host's right sidebar** (`ctx.sidebarRightTabs`), embedding the same UI:
-
-- **Multiple tabs like a browser**: opening it repeatedly from the guide creates independent tabs, each keeping its own
-  input, mode, results and board, so several searches can run side by side (the main panel stays single-instance).
-- The tab has a vertical engine rail with consistent monochrome icons: **AI Search (default) / Baidu / Bing / Google /
-  Sogou** (brand paths for Baidu and Google; hand-drawn approximations for Bing and Sogou) plus custom engines from
-  Settings. Click to switch; with a non-AI engine the three-mode switch hides and the query jumps to that engine.
-- Clicking results/sources/images/browse cards opens them **in the right sidebar's browser tab by default**; Settings can
-  switch to the system browser.
-- Turning off "Better Sidebar integration" restores the original shape (left panel + main page), with no tab registered.
-- **Users without `dsh-better-sidebar` are unaffected**: the integration is an optional injection, skipped when absent;
-  the panel, settings and tools keep working.
+- Open it from the right sidebar guide or the add control; reopening in the same pane focuses the existing tab
+- The tab has a vertical engine rail: **AI Search (default) / Baidu / Bing / Google / Sogou** plus custom engines from Settings
+- Results, sources, images and browse cards open in the right sidebar browser by default; Settings can switch to the system browser
+- Turning off "Right sidebar AI Search tab" stops registering the tab; the left panel and main page keep working
+- Older DSH versions without that service skip the integration without affecting the panel, settings or tools
 
 ## Local data
 

@@ -113,6 +113,7 @@
       var DEFAULT_ENGINE = 'ai'
       /** 是否检测到 dsh-better-sidebar（仅用于设置页提示）。 */
       var HAS_BETTER_SIDEBAR = false
+      var HAS_SIDEBAR_TABS = false
       /** 由宿主 sidebarRight 服务提供的打开函数（在侧边栏浏览器里打开 URL）。 */
       var openInSidebarBrowser = null
       /** 原生右侧栏页签的注册/注销开关（设置变化时重新同步；由 apply 注入）。 */
@@ -388,9 +389,9 @@
         customApiInvalid: '保存失败：{message}',
         betterSidebarTabTitle: 'AI 搜索',
         betterSidebarTabDesc: '搜索网页并整理结果',
-        betterSidebarLabel: '适配更好的侧边栏',
-        betterSidebarHint: '在 dsh-better-sidebar 中注册「AI 搜索」页签；未安装该插件时自动忽略。',
-        betterSidebarMissing: '未检测到 dsh-better-sidebar（安装后自动生效）',
+        betterSidebarLabel: '右侧栏「AI 搜索」页签',
+        betterSidebarHint: '在 DSH 右侧栏注册「AI 搜索」页签，带引擎栏与结果侧开；服务不可用时自动忽略。',
+        betterSidebarMissing: '未检测到右侧栏页签服务（DSH 版本不支持时自动忽略）',
         openLinksLabel: '结果链接默认在侧边栏浏览器打开',
         openLinksHint: '关闭后，点击结果改用系统默认浏览器打开。',
         defaultEngineLabel: '默认搜索引擎',
@@ -603,9 +604,9 @@
         customApiInvalid: 'Save failed: {message}',
         betterSidebarTabTitle: 'AI Search',
         betterSidebarTabDesc: 'Search the web with AI curation',
-        betterSidebarLabel: 'Better Sidebar integration',
-        betterSidebarHint: 'Registers an AI Search tab inside dsh-better-sidebar; ignored when that plugin is absent.',
-        betterSidebarMissing: 'dsh-better-sidebar not detected (takes effect once installed)',
+        betterSidebarLabel: 'Right sidebar AI Search tab',
+        betterSidebarHint: 'Registers an AI Search tab in the DSH right sidebar with the engine rail and side-opening results; ignored when unavailable.',
+        betterSidebarMissing: 'Right sidebar tab service not detected (ignored when unsupported)',
         openLinksLabel: 'Open result links in the sidebar browser',
         openLinksHint: 'Turn off to open results with the system browser instead.',
         defaultEngineLabel: 'Default search engine',
@@ -3772,7 +3773,7 @@
                     { className: 'ais-pref-label-block' },
                     h('div', { className: 'ais-pref-label' }, t('betterSidebarLabel')),
                     h('p', { className: 'ais-pref-hint' }, t('betterSidebarHint')),
-                    HAS_BETTER_SIDEBAR ? null : h('p', { className: 'ais-pref-hint' }, t('betterSidebarMissing')),
+                    HAS_SIDEBAR_TABS ? null : h('p', { className: 'ais-pref-hint' }, t('betterSidebarMissing')),
                   ),
                   h('button', {
                     type: 'button',
@@ -4358,6 +4359,7 @@
           var disposeSidebarTabs = safeInject(['sidebarRightTabs'], function (injected) {
             var tabs = injected.get('sidebarRightTabs')
             if (tabs === undefined || tabs === null || typeof tabs.register !== 'function') return
+            HAS_SIDEBAR_TABS = true
             function registerSeat() {
               var disposers = []
               try {
@@ -4365,7 +4367,6 @@
                   tabs.register({
                     id: NS + ':native',
                     kind: NS,
-                    multiple: true,
                     keepMounted: true,
                     title: function () {
                       return dictLabel('betterSidebarTabTitle')
@@ -4404,7 +4405,7 @@
               }
             }
             NATIVE_SYNC = function () {
-              var want = ADAPT === true && HAS_BETTER_SIDEBAR === true
+              var want = ADAPT === true && HAS_SIDEBAR_TABS === true
               if (want && nativeSeat === null) nativeSeat = registerSeat()
               else if (!want && nativeSeat !== null) {
                 nativeSeat()
@@ -4417,6 +4418,7 @@
                 nativeSeat()
                 nativeSeat = null
               }
+              HAS_SIDEBAR_TABS = false
               NATIVE_SYNC = null
             }
           })

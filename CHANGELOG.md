@@ -8,6 +8,7 @@
 - 选区「搜索」改用新的 `conversation.chat.selection-actions` 附加动作槽，原生「引用」保持不动；不再替换 quote 渲染器
 - 会话跳转使用 `ctx.uiWorkspace.openSession`
 - 新增的命令与快捷键分别接入 `ctx.commandUi` / `ctx.shortcuts`
+- 右侧栏页签改用 DSH 0.3 自带的 `ctx.sidebarRightTabs`，不再依赖已不兼容的 dsh-better-sidebar
 
 **新增**
 - **搜索范围**（右上角）：网络 / 会话 / 网络与会话；网络结果标「网络」，本机会话结果标「会话」
@@ -24,6 +25,7 @@
 - Selection Search now uses the new `conversation.chat.selection-actions` child slot, leaving the native Quote surface intact instead of replacing the quote renderer
 - Session jumps use `ctx.uiWorkspace.openSession`
 - Commands and shortcuts use `ctx.commandUi` and `ctx.shortcuts`
+- The right sidebar tab now uses DSH 0.3's built-in `ctx.sidebarRightTabs` instead of the incompatible dsh-better-sidebar
 
 **Added**
 - **Search scope** (top right): Web / Sessions / Web + sessions; web results are tagged "Web" and local session results "Session"
