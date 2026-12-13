@@ -1,5 +1,39 @@
 # 更新日志 / Changelog
 
+## [1.5.0-beta.1] - 2026-12-13
+
+### 中文
+
+**适配 DSH 0.3**
+- 选区「搜索」改用新的 `conversation.chat.selection-actions` 附加动作槽，原生「引用」保持不动；不再替换 quote 渲染器
+- 会话跳转使用 `ctx.uiWorkspace.openSession`
+- 新增的命令与快捷键分别接入 `ctx.commandUi` / `ctx.shortcuts`
+
+**新增**
+- **搜索范围**（右上角）：网络 / 会话 / 网络与会话；网络结果标「网络」，本机会话结果标「会话」
+- **会话搜索**：读取本机历史会话，显示标题、工作区、命中片段与时间；点击结果跳转原会话；悬停显示「工作区 - 会话」
+- **斜杠命令**：`/search`、`/wiki`、`/browse` 直接打开对应模式的 AI 搜索（不产生模型消息）
+- **全局快捷键**：默认 `Mod+Shift+S` 打开 AI 搜索，可在 DSH 的键盘快捷键设置里修改
+
+**测试**
+- 8 个自测套件全部通过；新增会话搜索归一化、搜索范围路由、选区附加动作等断言
+
+### English
+
+**DSH 0.3 compatibility**
+- Selection Search now uses the new `conversation.chat.selection-actions` child slot, leaving the native Quote surface intact instead of replacing the quote renderer
+- Session jumps use `ctx.uiWorkspace.openSession`
+- Commands and shortcuts use `ctx.commandUi` and `ctx.shortcuts`
+
+**Added**
+- **Search scope** (top right): Web / Sessions / Web + sessions; web results are tagged "Web" and local session results "Session"
+- **Session search**: reads local conversation history with title, workspace, matching snippet and time; clicking a result opens that session; hovering shows "workspace - session"
+- **Slash commands**: `/search`, `/wiki`, `/browse` open the matching AI Search mode without creating a model message
+- **Global shortcut**: `Mod+Shift+S` by default, customizable in DSH Keyboard shortcuts
+
+**Testing**
+- All 8 test suites pass; added assertions for session-search normalization, scope routing and the selection-actions surface
+
 ## [1.4.7] - 2026-11-29
 
 ### 中文

@@ -14,6 +14,7 @@
 import { createHistoryStore } from './lib/history.js'
 import { createSearchRouteHandler, ROUTE_PREFIX } from './lib/routes.js'
 import { createSearchService } from './lib/search.js'
+import { searchSessions } from './lib/session-search.js'
 import { createSettingsStore } from './lib/settings.js'
 import { registerCuratedSearchTool } from './lib/tool.js'
 
@@ -28,6 +29,7 @@ export function apply(ctx) {
   const settings = createSettingsStore(ctx)
   const history = createHistoryStore(ctx)
   const service = createSearchService(ctx, { settings, history })
+  const sessionSearch = (query, limit) => searchSessions(ctx, query, limit)
 
   ctx.inject(['webServer'], (host) => {
     host.effect(() => {
@@ -35,7 +37,7 @@ export function apply(ctx) {
         return host.webServer.register({
           kind: 'prefix',
           path: ROUTE_PREFIX,
-          handler: createSearchRouteHandler(service, settings, history),
+          handler: createSearchRouteHandler(service, settings, history, sessionSearch),
         })
       } catch (error) {
         console.error(`[${name}] HTTP 路由注册失败：`, error)

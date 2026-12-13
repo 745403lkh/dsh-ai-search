@@ -37,7 +37,10 @@
       var SELECTION_EVENT = 'dsh-ai-search:selection-search'
       var PENDING_SEARCH_QUERY = null
       var PENDING_SEARCH_MODE = null
+      var PENDING_SEARCH_SCOPE = null
       var OPEN_SEARCH_TEXT = null
+      var OPEN_SESSION = null
+      var SEARCH_SCOPES = ['web', 'session', 'both']
       var OPEN_SIDEBAR_SEARCH = null
       var SELECTION_SEARCH_MODE = 'encyclopedia'
       var SELECTION_SEARCH_ENGINE = 'baidu'
@@ -255,6 +258,25 @@
         selectionOpenMain: '搜索主页',
         selectionOpenSidebar: '侧边栏',
         selectionOpenSidebarHint: '侧边栏打开需要安装并启用 dsh-better-sidebar；不可用时自动回退搜索主页。',
+        scopeLabel: '搜索范围',
+        scopeWeb: '网络',
+        scopeSession: '会话',
+        scopeBoth: '网络与会话',
+        sourceWeb: '网络',
+        sourceSession: '会话',
+        sourceBoth: '网络与会话',
+        sessionResultsTitle: '会话结果',
+        sessionNoResults: '没有匹配的会话',
+        sessionUnavailable: '本机会话搜索服务未加载',
+        sessionUntitled: '未命名会话',
+        sessionUngrouped: '未分组',
+        commandSearch: '搜索',
+        commandSearchDesc: '打开 AI 搜索（可用选中文字）',
+        commandWiki: '百科',
+        commandWikiDesc: '打开百科搜索',
+        commandBrowse: '浏览',
+        commandBrowseDesc: '打开浏览搜索',
+        shortcutOpen: '打开 AI 搜索',
         historyCounts: '页面 {page} · AI 工具 {tool}',
         historyCountsLegacy: '{base} · 历史 {legacy}',
         detailBrief: '简明',
@@ -451,6 +473,25 @@
         selectionOpenMain: 'Search page',
         selectionOpenSidebar: 'Sidebar',
         selectionOpenSidebarHint: 'Sidebar opening needs dsh-better-sidebar; falls back to the search page when unavailable.',
+        scopeLabel: 'Search scope',
+        scopeWeb: 'Web',
+        scopeSession: 'Sessions',
+        scopeBoth: 'Web + sessions',
+        sourceWeb: 'Web',
+        sourceSession: 'Session',
+        sourceBoth: 'Web + sessions',
+        sessionResultsTitle: 'Session results',
+        sessionNoResults: 'No matching sessions',
+        sessionUnavailable: 'Local session search is unavailable',
+        sessionUntitled: 'Untitled session',
+        sessionUngrouped: 'Ungrouped',
+        commandSearch: 'Search',
+        commandSearchDesc: 'Open AI Search (uses selected text when available)',
+        commandWiki: 'Wiki',
+        commandWikiDesc: 'Open Encyclopedia search',
+        commandBrowse: 'Browse',
+        commandBrowseDesc: 'Open Browse search',
+        shortcutOpen: 'Open AI Search',
         historyCounts: 'Page {page} · AI tool {tool}',
         historyCountsLegacy: '{base} · legacy {legacy}',
         detailBrief: 'Brief',
@@ -633,6 +674,26 @@
         '.ais-selection-actions{display:flex;gap:4px;padding:2px}',
         '.ais-selection-action{padding:5px 10px;border:none;border-radius:999px;background:var(--dsw-alias-button-floating-fill);box-shadow:var(--dsw-elevation-panel);color:var(--dsw-alias-label-primary);font:var(--dsw-font-xs-13);cursor:pointer}',
         '.ais-selection-action:hover,.ais-selection-action:focus-visible{background:var(--dsw-alias-button-floating-hover)}',
+        '.ais-page{position:relative}',
+        '.ais-scope{display:flex;align-items:center;gap:2px;padding:2px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1)}',
+        '.ais-scope-btn{padding:4px 9px;border:none;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font:var(--dsw-font-xs-13);cursor:pointer;white-space:nowrap}',
+        '.ais-scope-btn-active{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:0 1px 2px rgba(0,0,0,.08)}',
+        '.ais-scope-corner{position:absolute;top:14px;right:18px;z-index:3}',
+        '.ais-head .ais-scope{margin-left:auto;margin-right:6px}',
+        '.ais-source-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:var(--dsw-font-xs-13);white-space:nowrap}',
+        '.ais-source-session{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 12%,transparent);color:var(--dsw-alias-brand-primary)}',
+        '.ais-session-results{display:flex;flex-direction:column;gap:10px;margin:18px 0 8px}',
+        '.ais-result-stack{display:flex;flex-direction:column;gap:20px}',
+        '.ais-result-head{display:flex;align-items:center;gap:8px}',
+        '.ais-result-title{margin:0;font-size:15px;font-weight:600}',
+        '.ais-result-count{color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xs-13)}',
+        '.ais-session-list{display:grid;gap:8px}',
+        '.ais-session-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:inherit;text-align:left;cursor:pointer}',
+        '.ais-session-card:hover,.ais-session-card:focus-visible{border-color:var(--dsw-alias-brand-primary)}',
+        '.ais-session-main{display:flex;flex-direction:column;gap:4px;min-width:0}',
+        '.ais-session-title{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+        '.ais-session-snippet{color:var(--dsw-alias-label-secondary);font:var(--dsw-font-xs-13);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+        '.ais-session-meta{color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xs-13);white-space:nowrap;padding-top:2px}',
         '.ais-history-empty{margin:0}',
         '.ais-modes{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1)}',
         '.ais-mode-btn{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;cursor:pointer;transition:background .15s ease,color .15s ease}',
@@ -1140,6 +1201,33 @@
           loading
             ? h('button', { type: 'button', className: 'ais-ghost', onClick: props.onCancel }, t('cancel'))
             : h('button', { type: 'button', className: 'ais-submit', onClick: props.onSubmit, disabled: String(props.value || '').trim() === '' }, t('search')),
+        )
+      }
+
+      function ScopeSelect(props) {
+        var t = props.t
+        return h(
+          'div',
+          { className: 'ais-scope', role: 'group', 'aria-label': t('scopeLabel') },
+          [
+            ['web', 'scopeWeb'],
+            ['session', 'scopeSession'],
+            ['both', 'scopeBoth'],
+          ].map(function (entry) {
+            return h(
+              'button',
+              {
+                key: entry[0],
+                type: 'button',
+                className: 'ais-scope-btn' + (props.scope === entry[0] ? ' ais-scope-btn-active' : ''),
+                'aria-pressed': props.scope === entry[0] ? 'true' : 'false',
+                onClick: function () {
+                  props.onChange(entry[0])
+                },
+              },
+              t(entry[1]),
+            )
+          }),
         )
       }
 
@@ -1896,12 +1984,65 @@
         var params = navigation !== null && navigation !== undefined && navigation.params !== null && navigation.params !== undefined ? navigation.params : null
         var initialQuery = params !== null && typeof params.query === 'string' ? params.query : ''
         var initialMode = params !== null && MODES.indexOf(params.mode) >= 0 ? params.mode : ''
-        return h(SearchPage, { embedded: true, instanceId: 'native:' + tabId, initialQuery: initialQuery, initialMode: initialMode })
+        var initialScope = params !== null && SEARCH_SCOPES.indexOf(params.scope) >= 0 ? params.scope : ''
+        return h(SearchPage, { embedded: true, instanceId: 'native:' + tabId, initialQuery: initialQuery, initialMode: initialMode, initialScope: initialScope })
       }
 
       /** 原生页签的 guide 图标（宿主以函数形式渲染）。 */
       function NativeGuideIcon(props) {
         return h(SearchGlyph, { size: (props && props.size) || 16 })
+      }
+
+      function SessionResults(props) {
+        var t = props.t
+        var items = Array.isArray(props.items) ? props.items : []
+        return h(
+          'section',
+          { className: 'ais-session-results' },
+          h(
+            'div',
+            { className: 'ais-result-head' },
+            h('h2', { className: 'ais-result-title' }, t('sessionResultsTitle')),
+            h('span', { className: 'ais-result-count' }, String(items.length)),
+          ),
+          items.length === 0
+            ? h('p', { className: 'ais-pref-hint' }, props.available === false ? t('sessionUnavailable') : t('sessionNoResults'))
+            : h(
+                'div',
+                { className: 'ais-session-list' },
+                items.map(function (item) {
+                  var sessionTitle = typeof item.title === 'string' && item.title !== '' ? item.title : t('sessionUntitled')
+                  var workspaceTitle = typeof item.workspace === 'string' && item.workspace !== '' ? item.workspace : t('sessionUngrouped')
+                  var sourceTitle = workspaceTitle + ' - ' + sessionTitle
+                  return h(
+                    'button',
+                    {
+                      key: item.id,
+                      type: 'button',
+                      className: 'ais-session-card',
+                      title: sourceTitle,
+                      'aria-label': sourceTitle,
+                      onClick: function () {
+                        if (typeof OPEN_SESSION === 'function') OPEN_SESSION(item.id)
+                      },
+                    },
+                    h('span', { className: 'ais-source-badge ais-source-session' }, t('sourceSession')),
+                    h(
+                      'span',
+                      { className: 'ais-session-main' },
+                      h('span', { className: 'ais-session-title' }, sessionTitle),
+                      typeof item.snippet === 'string' && item.snippet !== '' ? h('span', { className: 'ais-session-snippet' }, item.snippet) : null,
+                    ),
+                    h(
+                      'span',
+                      { className: 'ais-session-meta' },
+                      workspaceTitle,
+                      typeof item.time === 'number' ? ' · ' + htmlTime(item.time) : '',
+                    ),
+                  )
+                }),
+              ),
+        )
       }
 
       function SearchPage(props) {
@@ -1961,7 +2102,10 @@
         var engineState = React.useState(embedded ? DEFAULT_ENGINE : 'ai')
         var engine = engineState[0]
         var setEngine = engineState[1]
-        var showModes = engine === 'ai'
+        var scopeState = React.useState('web')
+        var scope = scopeState[0] || 'web'
+        var setScope = scopeState[1]
+        var showModes = engine === 'ai' && scope !== 'session'
         var requestRef = React.useRef(null)
         var timerRef = React.useRef(null)
         var mountedRef = React.useRef(true)
@@ -2149,9 +2293,10 @@
         )
 
         var runSearch = React.useCallback(
-          function (rawQuery, nextMode) {
+          function (rawQuery, nextMode, nextScope) {
             var query = String(rawQuery === undefined ? draft : rawQuery).trim()
             var activeMode = MODES.indexOf(nextMode) === -1 ? mode : nextMode
+            var activeScope = SEARCH_SCOPES.indexOf(nextScope) >= 0 ? nextScope : scope
             if (query === '') {
               setError(t('emptyQuery'))
               setStatus('error')
@@ -2162,6 +2307,7 @@
             lastModeRef.current = activeMode
             setDraft(query)
             if (activeMode !== mode) setMode(activeMode)
+            if (activeScope !== scope) setScope(activeScope)
             setStatus('loading')
             setStage(0)
             setError('')
@@ -2180,7 +2326,7 @@
               if (!mountedRef.current) return
               setStage(elapsed < 2600 ? 0 : elapsed < 9000 ? 1 : elapsed < 17000 ? 2 : 3)
             }, 350)
-            requestJson('/search', { method: 'POST', body: { query: query, mode: activeMode, uiLanguage: lang } })
+            requestJson('/search', { method: 'POST', body: { query: query, mode: activeMode, scope: activeScope, uiLanguage: lang } })
               .then(function (payload) {
                 if (!mountedRef.current) return
                 setStage(3)
@@ -2203,7 +2349,7 @@
                 if (requestRef.current === controller) requestRef.current = null
               })
           },
-          [draft, mode, t, lang, abortCurrent, clearTimer, loadHistory],
+          [draft, mode, scope, t, lang, abortCurrent, clearTimer, loadHistory],
         )
 
         var cancelSearch = React.useCallback(
@@ -2220,8 +2366,11 @@
             function handleSelectionQuery(event) {
               var query = event !== null && event !== undefined && event.detail !== null && event.detail !== undefined && typeof event.detail.query === 'string' ? event.detail.query : ''
               var mode = event !== null && event !== undefined && event.detail !== null && event.detail !== undefined && MODES.indexOf(event.detail.mode) >= 0 ? event.detail.mode : 'qa'
+              var nextScope = event !== null && event !== undefined && event.detail !== null && event.detail !== undefined && SEARCH_SCOPES.indexOf(event.detail.scope) >= 0 ? event.detail.scope : 'web'
+              if (MODES.indexOf(mode) >= 0) setMode(mode)
+              if (SEARCH_SCOPES.indexOf(nextScope) >= 0) setScope(nextScope)
               if (query.trim() === '') return
-              runSearch(query, mode)
+              runSearch(query, mode, nextScope)
             }
             if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
               window.addEventListener(SELECTION_EVENT, handleSelectionQuery)
@@ -2229,9 +2378,14 @@
             if (PENDING_SEARCH_QUERY !== null) {
               var pending = PENDING_SEARCH_QUERY
               var pendingMode = MODES.indexOf(PENDING_SEARCH_MODE) >= 0 ? PENDING_SEARCH_MODE : 'qa'
+              var pendingScope = SEARCH_SCOPES.indexOf(PENDING_SEARCH_SCOPE) >= 0 ? PENDING_SEARCH_SCOPE : 'web'
               PENDING_SEARCH_QUERY = null
               PENDING_SEARCH_MODE = null
-              runSearch(pending, pendingMode)
+              PENDING_SEARCH_SCOPE = null
+              if (MODES.indexOf(pendingMode) >= 0) setMode(pendingMode)
+              if (SEARCH_SCOPES.indexOf(pendingScope) >= 0) setScope(pendingScope)
+              if (pending.trim() === '') return
+              runSearch(pending, pendingMode, pendingScope)
             }
             return function () {
               if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
@@ -2248,13 +2402,25 @@
             var query = typeof props.initialQuery === 'string' ? props.initialQuery.trim() : ''
             if (query === '') return undefined
             var mode = MODES.indexOf(props.initialMode) >= 0 ? props.initialMode : 'qa'
-            var key = query + '|' + mode
+            var nextScope = SEARCH_SCOPES.indexOf(props.initialScope) >= 0 ? props.initialScope : 'web'
+            var key = query + '|' + mode + '|' + nextScope
             if (appliedInitialRef.current === key) return undefined
             appliedInitialRef.current = key
-            runSearch(query, mode)
+            runSearch(query, mode, nextScope)
             return undefined
           },
           [props.initialQuery, props.initialMode, runSearch],
+        )
+
+        var changeScope = React.useCallback(
+          function (next) {
+            if (SEARCH_SCOPES.indexOf(next) < 0 || next === scope) return
+            setScope(next)
+            if (status !== 'idle' && lastQueryRef.current !== '') {
+              runSearch(lastQueryRef.current, mode, next)
+            }
+          },
+          [scope, status, mode, runSearch],
         )
 
         var changeEngine = React.useCallback(function (next) {
@@ -2280,9 +2446,9 @@
               openUrl(engineSearchUrl(current, query))
               return
             }
-            runSearch(draft, mode)
+            runSearch(draft, mode, scope)
           },
-          [runSearch, draft, mode, engine, t],
+          [runSearch, draft, mode, scope, engine, t],
         )
 
         /** 嵌入更好的侧边栏时，页面外面包一层竖向搜索引擎栏。 */
@@ -2304,9 +2470,9 @@
               openUrl(engineSearchUrl(current, item))
               return
             }
-            runSearch(item, mode)
+            runSearch(item, mode, scope)
           },
-          [runSearch, mode, engine],
+          [runSearch, mode, scope, engine],
         )
 
         var onModeChange = React.useCallback(
@@ -2387,12 +2553,14 @@
         var loading = status === 'loading'
         var searchBar = h(SearchBar, { t: t, value: draft, loading: loading, onChange: setDraft, onSubmit: onSubmit, onCancel: cancelSearch })
         var modeTabs = showModes ? h(ModeTabs, { t: t, mode: mode, onChange: onModeChange }) : null
+        var scopeSelect = h(ScopeSelect, { t: t, scope: scope, onChange: changeScope })
 
         if (status === 'idle') {
           return withRail(
             h(
               'div',
               { className: 'ais-page' },
+              h('div', { className: 'ais-scope-corner' }, scopeSelect),
               h(
                 'div',
                 { className: 'ais-hero' },
@@ -2478,7 +2646,15 @@
         if (loading) content = h(LoadingView, { t: t, stage: stage, mode: mode })
         else if (status === 'error') content = h(ErrorView, { t: t, message: error, onRetry: retry })
         else if (status === 'ready' && result !== null) {
-          if (result.mode === 'encyclopedia') {
+          var sessionItems = Array.isArray(result.sessions) ? result.sessions : []
+          var sessionBlock = h(SessionResults, {
+            t: t,
+            items: sessionItems,
+            available: result.sessionAvailable !== false,
+          })
+          if (result.mode === 'session' || result.scope === 'session') {
+            content = sessionBlock
+          } else if (result.mode === 'encyclopedia') {
             content = h(EncyclopediaView, {
               t: t,
               result: result,
@@ -2533,6 +2709,19 @@
               },
             })
           }
+          if (result.mode !== 'session' && result.scope !== 'session' && sessionItems.length > 0) {
+            content = h(
+              'div',
+              { className: 'ais-result-stack' },
+              sessionBlock,
+              h(
+                'div',
+                { className: 'ais-result-stack' },
+                h('div', { className: 'ais-result-head' }, h('span', { className: 'ais-source-badge ais-source-web' }, t('sourceWeb'))),
+                content,
+              ),
+            )
+          }
         }
 
         return withRail(
@@ -2547,6 +2736,8 @@
                 { className: 'ais-head' },
                 h('div', { className: 'ais-logo' }, h(SearchGlyph, { size: 17 })),
                 h('h1', { className: 'ais-title' }, t('title')),
+                h('span', { className: 'ais-source-badge ais-source-web' }, t(scope === 'both' ? 'sourceBoth' : scope === 'session' ? 'sourceSession' : 'sourceWeb')),
+                scopeSelect,
                 h('button', { type: 'button', className: 'ais-ghost ais-head-action', onClick: newSearch }, t('newSearch')),
               ),
               showModes ? h('div', { className: 'ais-mode-bar' }, modeTabs) : null,
@@ -2843,12 +3034,12 @@
       }
 
       /**
-       * 选中文本后的操作面：引用（复用原生 insertQuote）+ 搜索（打开 AI 搜索并预填）。
-       * 注册到 conversation.chat.text-interaction：key 'quote' 用于替换原生引用面，
-       * key NS 作为内置 quote 插件缺席时的兜底面。
+       * DSH 0.3 的选区附加动作：只渲染「搜索」按钮，原生「引用」由 message-quotes 保留。
+       * 注册到 conversation.chat.selection-actions（引用浮层内部的动作列表）；
+       * key NS 的 text-interaction 渲染器作为没有 quote 插件时的兜底。
        * @param {object} props 选区 Surface + 标准 Session/composer props
        */
-      function SelectionSearchAction(props) {
+      function SelectionSearchButton(props) {
         var t = props.t
         var surface = props
         var enabled = true
@@ -2864,20 +3055,6 @@
           [enabled, surface.dismiss],
         )
         if (!enabled) return null
-        function handleQuote() {
-          var text = surface.readText()
-          if (text === null) {
-            surface.dismiss()
-            return
-          }
-          if (typeof surface.inputActions?.insertQuote !== 'function') {
-            surface.dismiss()
-            return
-          }
-          if (!surface.inputActions.insertQuote(text)) return
-          surface.clearSelection()
-          surface.dismiss()
-        }
         function handleSearch() {
           var text = surface.readText()
           if (text === null) {
@@ -2892,35 +3069,19 @@
             if (engine !== null && engine !== undefined) openUrl(engineSearchUrl(engine, text))
             return
           }
-          if (typeof OPEN_SEARCH_TEXT === 'function') OPEN_SEARCH_TEXT(text, decision.mode)
+          if (typeof OPEN_SEARCH_TEXT === 'function') OPEN_SEARCH_TEXT(text, decision.mode, 'web')
         }
         return h(
-          'div',
-          { className: 'ais-selection-actions' },
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'ais-selection-action',
-              onPointerDown: function (event) {
-                event.preventDefault()
-              },
-              onClick: handleQuote,
+          'button',
+          {
+            type: 'button',
+            className: 'ais-selection-action ais-selection-action-search',
+            onPointerDown: function (event) {
+              event.preventDefault()
             },
-            t('selectionQuote'),
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'ais-selection-action ais-selection-action-search',
-              onPointerDown: function (event) {
-                event.preventDefault()
-              },
-              onClick: handleSearch,
-            },
-            t('selectionSearchAction'),
-          ),
+            onClick: handleSearch,
+          },
+          t('selectionSearchAction'),
         )
       }
 
@@ -4277,8 +4438,8 @@
             openInSidebarBrowser = function (url) {
               service.openTab('browser', { params: { url: url } })
             }
-            OPEN_SIDEBAR_SEARCH = function (query, mode) {
-              service.openTab(NS, { params: { query: query, mode: mode } })
+            OPEN_SIDEBAR_SEARCH = function (query, mode, scope) {
+              service.openTab(NS, { params: { query: query, mode: mode, scope: scope } })
             }
             return function () {
               openInSidebarBrowser = null
@@ -4299,11 +4460,33 @@
           })
 
           // 选区搜索：打开主面板并广播挂起查询（主面板未挂载时由 SearchPage 首次挂载消费）。
-          OPEN_SEARCH_TEXT = function (text, mode) {
+          function openPanelFor(mode, scope) {
+            var text = ''
+            try {
+              if (typeof window !== 'undefined' && typeof window.getSelection === 'function') {
+                text = String(window.getSelection() || '').trim()
+              }
+            } catch (selectionError) {
+              text = ''
+            }
+            if (typeof OPEN_SEARCH_TEXT === 'function') {
+              if (text !== '') {
+                var decision = mode === 'qa' && typeof resolveSelectionSearch === 'function'
+                  ? resolveSelectionSearch(text)
+                  : { kind: 'ai', mode: mode }
+                OPEN_SEARCH_TEXT(text, decision.kind === 'ai' ? decision.mode : 'qa', 'web')
+                return
+              }
+              OPEN_SEARCH_TEXT('', mode, scope)
+            }
+          }
+
+          OPEN_SEARCH_TEXT = function (text, mode, scope) {
             var nextMode = MODES.indexOf(mode) >= 0 ? mode : 'qa'
+            var nextScope = SEARCH_SCOPES.indexOf(scope) >= 0 ? scope : 'web'
             if (SELECTION_SEARCH_OPEN_IN === 'sidebar' && typeof OPEN_SIDEBAR_SEARCH === 'function') {
               try {
-                OPEN_SIDEBAR_SEARCH(String(text), nextMode)
+                OPEN_SIDEBAR_SEARCH(String(text), nextMode, nextScope)
                 return
               } catch (sidebarError) {
                 /* 侧边栏打开失败时回退搜索主页 */
@@ -4311,6 +4494,7 @@
             }
             PENDING_SEARCH_QUERY = String(text)
             PENDING_SEARCH_MODE = nextMode
+            PENDING_SEARCH_SCOPE = nextScope
             try {
               var layout = typeof ctx.get === 'function' ? ctx.get('layout') : null
               if (layout !== null && layout !== undefined && typeof layout.selectPanel === 'function') layout.selectPanel(NS)
@@ -4319,27 +4503,25 @@
             }
             try {
               if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
-                window.dispatchEvent(new CustomEvent(SELECTION_EVENT, { detail: { query: PENDING_SEARCH_QUERY, mode: PENDING_SEARCH_MODE } }))
+                window.dispatchEvent(new CustomEvent(SELECTION_EVENT, { detail: { query: PENDING_SEARCH_QUERY, mode: PENDING_SEARCH_MODE, scope: PENDING_SEARCH_SCOPE } }))
               }
             } catch (dispatchError) {
               /* 事件失败时由挂起查询兜底 */
             }
           }
 
-          // 选中文本搜索：替换原生 quote 浮层为「引用 + 搜索」（设置可关）。
-          var disposeQuoteSearchSurface = null
+          // 选中文本搜索：DSH 0.3 在原生引用浮层里提供 selection-actions 列表，
+          // 我们追加「搜索」按钮，不再替换 quote 渲染器。
+          var disposeSelectionAction = null
           function syncSelectionSearch() {
             var want = SELECTION_SEARCH === true
-            if (want && disposeQuoteSearchSurface === null) {
-              disposeQuoteSearchSurface = ctx.slots.inject('conversation.chat.text-interaction', function () {
-                return ctx.slots.register(
-                  { name: 'conversation.chat.text-interaction', key: 'quote', locale: NS },
-                  SelectionSearchAction,
-                )
+            if (want && disposeSelectionAction === null) {
+              disposeSelectionAction = ctx.slots.inject('conversation.chat.selection-actions', function () {
+                return ctx.slots.register({ name: 'conversation.chat.selection-actions', id: NS, locale: NS }, SelectionSearchButton)
               })
-            } else if (!want && disposeQuoteSearchSurface !== null) {
-              disposeQuoteSearchSurface()
-              disposeQuoteSearchSurface = null
+            } else if (!want && disposeSelectionAction !== null) {
+              disposeSelectionAction()
+              disposeSelectionAction = null
             }
           }
           SELECTION_SYNC = syncSelectionSearch
@@ -4347,7 +4529,7 @@
           var disposeSelectionSurface = ctx.slots.inject('conversation.chat.text-interaction', function () {
             return ctx.slots.register(
               { name: 'conversation.chat.text-interaction', key: NS, locale: NS },
-              SelectionSearchAction,
+              SelectionSearchButton,
             )
           })
           var disposeSelectionInteraction = safeInject(['uiConversation'], function (injected) {
@@ -4363,6 +4545,101 @@
                 request.open()
               },
             })
+          })
+
+          // 搜索结果里的会话条目：交给 host 的 uiWorkspace 导航。
+          var disposeWorkspaceNavigation = safeInject(['uiWorkspace'], function (injected) {
+            var workspace = injected.get('uiWorkspace')
+            if (workspace === undefined || workspace === null || typeof workspace.openSession !== 'function') return
+            OPEN_SESSION = function (sessionId) {
+              try {
+                workspace.openSession(sessionId)
+              } catch (error) {
+                /* 目标会话可能已被删除 */
+              }
+            }
+            return function () {
+              OPEN_SESSION = null
+            }
+          })
+
+          // 斜杠命令：在 / 菜单里直接打开对应模式，不产生模型消息。
+          var disposeCommands = safeInject(['commandUi'], function (injected) {
+            var commandUi = injected.get('commandUi')
+            if (commandUi === undefined || commandUi === null || typeof commandUi.register !== 'function') return
+            var disposers = []
+            function add(name, labelKey, descriptionKey, mode, scope) {
+              try {
+                disposers.push(commandUi.register({
+                  name: name,
+                  label: function () {
+                    return dictLabel(labelKey)
+                  },
+                  description: function () {
+                    return dictLabel(descriptionKey)
+                  },
+                  available: function () {
+                    return true
+                  },
+                  ui: {
+                    kind: 'action',
+                    run: function () {
+                      openPanelFor(mode, scope)
+                    },
+                  },
+                }))
+              } catch (error) {
+                /* 名称冲突时跳过该命令 */
+              }
+            }
+            add('search', 'commandSearch', 'commandSearchDesc', 'qa', 'web')
+            add('wiki', 'commandWiki', 'commandWikiDesc', 'encyclopedia', 'web')
+            add('browse', 'commandBrowse', 'commandBrowseDesc', 'browse', 'web')
+            return function () {
+              for (var index = disposers.length - 1; index >= 0; index -= 1) {
+                try {
+                  disposers[index]()
+                } catch (error) {
+                  /* ignore */
+                }
+              }
+            }
+          })
+
+          // 全局快捷键：在 DSH 的「键盘快捷键」里可改；默认 Mod+Shift+S。
+          var disposeShortcut = safeInject(['shortcuts'], function (injected) {
+            var shortcuts = injected.get('shortcuts')
+            if (shortcuts === undefined || shortcuts === null || typeof shortcuts.register !== 'function') return
+            function run() {
+              openPanelFor('qa', 'web')
+            }
+            var command = {
+              id: 'dsh-ai-search.open',
+              label: function () {
+                return dictLabel('shortcutOpen')
+              },
+              aliases: ['AI search', '搜索', 'web search'],
+              defaults: {
+                'desktop:windows': { code: 'KeyS', modifiers: ['primary', 'shift'] },
+                'desktop:macos': { code: 'KeyS', modifiers: ['primary', 'shift'] },
+                'web:windows': { code: 'KeyS', modifiers: ['primary', 'shift'] },
+                'web:macos': { code: 'KeyS', modifiers: ['primary', 'shift'] },
+              },
+              regions: ['page', 'editable'],
+              modals: [],
+              resolve: function () {
+                return { status: 'handled', run: run }
+              },
+            }
+            try {
+              return shortcuts.register(command)
+            } catch (error) {
+              try {
+                return shortcuts.register({ ...command, defaults: {} })
+              } catch (fallbackError) {
+                return
+              }
+            }
           })
 
           // 首次加载设置：保留状态 / 更好的侧边栏适配 / 链接打开方式 / 默认搜索引擎。
@@ -4429,12 +4706,17 @@
             if (typeof disposeSettingsIcon === 'function') disposeSettingsIcon()
             if (typeof disposeSelectionSurface === 'function') disposeSelectionSurface()
             if (typeof disposeSelectionInteraction === 'function') disposeSelectionInteraction()
-            if (typeof disposeQuoteSearchSurface === 'function') disposeQuoteSearchSurface()
+            if (typeof disposeSelectionAction === 'function') disposeSelectionAction()
+            if (typeof disposeWorkspaceNavigation === 'function') disposeWorkspaceNavigation()
+            if (typeof disposeCommands === 'function') disposeCommands()
+            if (typeof disposeShortcut === 'function') disposeShortcut()
             SELECTION_SYNC = null
             OPEN_SEARCH_TEXT = null
+            OPEN_SESSION = null
             OPEN_SIDEBAR_SEARCH = null
             PENDING_SEARCH_QUERY = null
             PENDING_SEARCH_MODE = null
+            PENDING_SEARCH_SCOPE = null
             if (typeof disposePage === 'function') disposePage()
             if (typeof disposePanel === 'function') disposePanel()
             if (typeof disposeBetterSidebar === 'function') disposeBetterSidebar()
