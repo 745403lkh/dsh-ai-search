@@ -1,5 +1,27 @@
 # 更新日志 / Changelog
 
+## [1.5.0-beta.3] - 2026-12-13
+
+### 中文
+
+**修复**
+- 选区「搜索」不再自己画一层圆角浮层，改为和原生「引用文本」共用同一个胶囊条，修掉截图里的双层轮廓/重叠感
+- 会话搜索在 DSH 默认 `session-query-sqlite.openAt: never`（全文索引未启用）时不再直接空结果：自动退回最近 60 个本机会话的字面文本扫描，能搜到中文短语
+- 会话搜索保留标题、工作区、命中片段与时间，来源标记与点击跳转不变
+
+**测试**
+- 8 个自测套件全部通过；新增全文索引关闭时的扫描回退断言
+
+### English
+
+**Fixed**
+- The selection Search action no longer draws its own rounded floating pill; it shares the native "Quote text" capsule, fixing the doubled outline/overlap in the screenshot
+- Session search no longer returns empty when DSH's default `session-query-sqlite.openAt: never` leaves the full-text index disabled; it falls back to a literal scan over the most recent 60 local sessions, so Chinese phrases are found
+- Session results keep title, workspace, match snippet and time; source badges and click-to-open are unchanged
+
+**Testing**
+- All 8 test suites pass; added assertions for the scan fallback when full-text search is disabled
+
 ## [1.5.0-beta.1] - 2026-12-13
 
 ### 中文
