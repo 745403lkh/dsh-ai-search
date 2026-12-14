@@ -271,6 +271,9 @@
         sessionUnavailable: '本机会话搜索服务未加载',
         sessionUntitled: '未命名会话',
         sessionUngrouped: '未分组',
+        sessionSearching: '正在搜索本机会话…',
+        sessionSearchingHint: '扫描最近的本机会话记录…',
+        searchingBothHint: '同时搜索网络和本机会话…',
         commandSearch: '搜索',
         commandSearchDesc: '打开 AI 搜索（可用选中文字）',
         commandWiki: '百科',
@@ -486,6 +489,9 @@
         sessionUnavailable: 'Local session search is unavailable',
         sessionUntitled: 'Untitled session',
         sessionUngrouped: 'Ungrouped',
+        sessionSearching: 'Searching local sessions…',
+        sessionSearchingHint: 'Scanning recent local conversations…',
+        searchingBothHint: 'Searching both the web and local sessions…',
         commandSearch: 'Search',
         commandSearchDesc: 'Open AI Search (uses selected text when available)',
         commandWiki: 'Wiki',
@@ -694,6 +700,7 @@
         '.ais-session-title{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
         '.ais-session-snippet{color:var(--dsw-alias-label-secondary);font:var(--dsw-font-xs-13);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
         '.ais-session-meta{color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xs-13);white-space:nowrap;padding-top:2px}',
+        '.ais-highlight{font-weight:700;background:transparent;color:inherit}',
         '.ais-history-empty{margin:0}',
         '.ais-modes{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1)}',
         '.ais-mode-btn{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;cursor:pointer;transition:background .15s ease,color .15s ease}',
@@ -1262,6 +1269,26 @@
         var t = props.t
         var stage = props.stage
         var keys = STAGE_KEYS[props.mode] || STAGE_KEYS.qa
+        if (props.scope === 'session') {
+          return h(
+            'div',
+            { className: 'ais-section' },
+            h(
+              'div',
+              { className: 'ais-card ais-stages' },
+              h(StageRow, { label: t('sessionSearching'), state: 'active' }),
+              h('div', { className: 'ais-meta' }, h('span', { className: 'ais-meta-item' }, t('sessionSearchingHint'))),
+            ),
+            h(
+              'div',
+              { className: 'ais-skeleton' },
+              h('div', { className: 'ais-skel-line', style: { width: '82%' } }),
+              h('div', { className: 'ais-skel-line', style: { width: '64%' } }),
+              h('div', { className: 'ais-skel-card' }),
+              h('div', { className: 'ais-skel-card' }),
+            ),
+          )
+        }
         return h(
           'div',
           { className: 'ais-section' },
@@ -1271,7 +1298,7 @@
             keys.map(function (key, index) {
               return h(StageRow, { key: key, label: t(key), state: index < stage ? 'done' : index === stage ? 'active' : 'pending' })
             }),
-            h('div', { className: 'ais-meta' }, h('span', { className: 'ais-meta-item' }, t('searchingHint'))),
+            h('div', { className: 'ais-meta' }, h('span', { className: 'ais-meta-item' }, props.scope === 'both' ? t('searchingBothHint') : t('searchingHint'))),
           ),
           h(
             'div',
@@ -1993,6 +2020,25 @@
         return h(SearchGlyph, { size: (props && props.size) || 16 })
       }
 
+      function highlightText(text, query) {
+        var value = typeof text === 'string' ? text : ''
+        var needle = typeof query === 'string' ? query.trim() : ''
+        if (needle === '' || value === '') return value
+        var lower = value.toLowerCase()
+        var target = needle.toLowerCase()
+        var nodes = []
+        var cursor = 0
+        var index = lower.indexOf(target, cursor)
+        while (index >= 0) {
+          if (index > cursor) nodes.push(value.slice(cursor, index))
+          nodes.push(h('strong', { key: 'hl' + index, className: 'ais-highlight' }, value.slice(index, index + needle.length)))
+          cursor = index + needle.length
+          index = lower.indexOf(target, cursor)
+        }
+        if (cursor < value.length) nodes.push(value.slice(cursor))
+        return nodes
+      }
+
       function SessionResults(props) {
         var t = props.t
         var items = Array.isArray(props.items) ? props.items : []
@@ -2031,7 +2077,9 @@
                       'span',
                       { className: 'ais-session-main' },
                       h('span', { className: 'ais-session-title' }, sessionTitle),
-                      typeof item.snippet === 'string' && item.snippet !== '' ? h('span', { className: 'ais-session-snippet' }, item.snippet) : null,
+                      typeof item.snippet === 'string' && item.snippet !== ''
+                        ? h('span', { className: 'ais-session-snippet' }, highlightText(item.snippet, props.query))
+                        : null,
                     ),
                     h(
                       'span',
@@ -2643,7 +2691,7 @@
         }
 
         var content = null
-        if (loading) content = h(LoadingView, { t: t, stage: stage, mode: mode })
+        if (loading) content = h(LoadingView, { t: t, stage: stage, mode: mode, scope: scope })
         else if (status === 'error') content = h(ErrorView, { t: t, message: error, onRetry: retry })
         else if (status === 'ready' && result !== null) {
           var sessionItems = Array.isArray(result.sessions) ? result.sessions : []
@@ -2651,6 +2699,7 @@
             t: t,
             items: sessionItems,
             available: result.sessionAvailable !== false,
+            query: typeof result.query === 'string' && result.query !== '' ? result.query : lastQueryRef.current || draft,
           })
           if (result.mode === 'session' || result.scope === 'session') {
             content = sessionBlock
@@ -4730,7 +4779,7 @@
         }, NS + ': panel, page and settings')
       }
 
-      return { name: name, inject: inject, apply: apply, parseOfficialSheetCsv: parseOfficialSheetCsv, parseOfficialSheetXlsx: parseOfficialSheetXlsx, isQuestionText: isQuestionText, resolveSelectionSearch: resolveSelectionSearch }
+      return { name: name, inject: inject, apply: apply, parseOfficialSheetCsv: parseOfficialSheetCsv, parseOfficialSheetXlsx: parseOfficialSheetXlsx, isQuestionText: isQuestionText, resolveSelectionSearch: resolveSelectionSearch, highlightText: highlightText }
     },
   })
 })()

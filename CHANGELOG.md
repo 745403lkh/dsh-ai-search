@@ -1,5 +1,35 @@
 # 更新日志 / Changelog
 
+## [1.5.0-beta.4] - 2026-12-14
+
+### 中文
+
+**修复**
+- 会话结果标题不再全是「未命名会话」：正确读取 DSH 标题快照的嵌套结构 `value.title.title`
+- 搜索范围为「会话」时，加载过程不再误显示「联网检索 / 过滤广告 / 精读正文 / AI 整理」，改为「正在搜索本机会话…」；选「网络与会话」时显示同时搜索提示
+- 会话命中片段中匹配到的关键词现在会**加粗**
+
+**兼容**
+- 审计 DSH 0.3.0-rc.2 升级指南：该版本只有 Computer Use 原生构建清理项，不涉及本插件使用的接口；无需额外改动
+- 重新安装并用 Host 工具实测通过
+
+**测试**
+- 8 个自测套件全部通过；补充嵌套标题快照与关键词高亮断言
+
+### English
+
+**Fixed**
+- Session results no longer all show "Untitled session": correctly read DSH's nested title snapshot `value.title.title`
+- With scope "Sessions", the loading state no longer shows the web pipeline (retrieve / filter / read / AI); it shows "Searching local sessions…". With "Web + sessions" a combined-search hint appears
+- Matched keywords in session snippets are now **bold**
+
+**Compatibility**
+- Audited the DSH 0.3.0-rc.2 upgrade guide: it only contains a Computer Use native-build cleanup item and no API used by this plugin; no additional code change is required
+- Reinstalled and verified with the Host tool
+
+**Testing**
+- All 8 test suites pass; added assertions for nested title snapshots and keyword highlighting
+
 ## [1.5.0-beta.3] - 2026-12-13
 
 ### 中文
