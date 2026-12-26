@@ -1,92 +1,48 @@
 # 更新日志 / Changelog
 
-## [1.5.0-beta.4] - 2026-12-14
+## [1.5.0] - 2026-12-25
+
+对比上一正式版 1.4.7 的更新。
 
 ### 中文
 
-**修复**
-- 会话结果标题不再全是「未命名会话」：正确读取 DSH 标题快照的嵌套结构 `value.title.title`
-- 搜索范围为「会话」时，加载过程不再误显示「联网检索 / 过滤广告 / 精读正文 / AI 整理」，改为「正在搜索本机会话…」；选「网络与会话」时显示同时搜索提示
-- 会话命中片段中匹配到的关键词现在会**加粗**
-
-**兼容**
-- 审计 DSH 0.3.0-rc.2 升级指南：该版本只有 Computer Use 原生构建清理项，不涉及本插件使用的接口；无需额外改动
-- 重新安装并用 Host 工具实测通过
-
-**测试**
-- 8 个自测套件全部通过；补充嵌套标题快照与关键词高亮断言
-
-### English
-
-**Fixed**
-- Session results no longer all show "Untitled session": correctly read DSH's nested title snapshot `value.title.title`
-- With scope "Sessions", the loading state no longer shows the web pipeline (retrieve / filter / read / AI); it shows "Searching local sessions…". With "Web + sessions" a combined-search hint appears
-- Matched keywords in session snippets are now **bold**
-
-**Compatibility**
-- Audited the DSH 0.3.0-rc.2 upgrade guide: it only contains a Computer Use native-build cleanup item and no API used by this plugin; no additional code change is required
-- Reinstalled and verified with the Host tool
-
-**Testing**
-- All 8 test suites pass; added assertions for nested title snapshots and keyword highlighting
-
-## [1.5.0-beta.3] - 2026-12-13
-
-### 中文
-
-**修复**
-- 选区「搜索」不再自己画一层圆角浮层，改为和原生「引用文本」共用同一个胶囊条，修掉截图里的双层轮廓/重叠感
-- 会话搜索在 DSH 默认 `session-query-sqlite.openAt: never`（全文索引未启用）时不再直接空结果：自动退回最近 60 个本机会话的字面文本扫描，能搜到中文短语
-- 会话搜索保留标题、工作区、命中片段与时间，来源标记与点击跳转不变
-
-**测试**
-- 8 个自测套件全部通过；新增全文索引关闭时的扫描回退断言
-
-### English
-
-**Fixed**
-- The selection Search action no longer draws its own rounded floating pill; it shares the native "Quote text" capsule, fixing the doubled outline/overlap in the screenshot
-- Session search no longer returns empty when DSH's default `session-query-sqlite.openAt: never` leaves the full-text index disabled; it falls back to a literal scan over the most recent 60 local sessions, so Chinese phrases are found
-- Session results keep title, workspace, match snippet and time; source badges and click-to-open are unchanged
-
-**Testing**
-- All 8 test suites pass; added assertions for the scan fallback when full-text search is disabled
-
-## [1.5.0-beta.1] - 2026-12-13
-
-### 中文
-
-**适配 DSH 0.3**
-- 选区「搜索」改用新的 `conversation.chat.selection-actions` 附加动作槽，原生「引用」保持不动；不再替换 quote 渲染器
-- 会话跳转使用 `ctx.uiWorkspace.openSession`
-- 新增的命令与快捷键分别接入 `ctx.commandUi` / `ctx.shortcuts`
-- 右侧栏页签改用 DSH 0.3 自带的 `ctx.sidebarRightTabs`，不再依赖已不兼容的 dsh-better-sidebar
+**DSH 兼容**
+- 适配 DSH 0.3：选区「搜索」改用新的 `conversation.chat.selection-actions`（原生引用保留，不再替换 quote）；右侧栏页签改用内置 `ctx.sidebarRightTabs`（不再依赖已不兼容的 dsh-better-sidebar）；会话跳转用 `ctx.uiWorkspace.openSession`；命令/快捷键接入 `ctx.commandUi` / `ctx.shortcuts`
+- 审计 DSH 0.3.0-rc.2 / 0.4.0-alpha.1 升级项：rc.2 仅 Computer Use 构建清理；0.4 的 Workspace 环境模型变化已兼容（工作区映射按 sessionIds）
+- 修掉选区「搜索」的双层胶囊，现在与原生「引用文本」共用同一个胶囊条
 
 **新增**
-- **搜索范围**（右上角）：网络 / 会话 / 网络与会话；网络结果标「网络」，本机会话结果标「会话」
-- **会话搜索**：读取本机历史会话，显示标题、工作区、命中片段与时间；点击结果跳转原会话；悬停显示「工作区 - 会话」
-- **斜杠命令**：`/search`、`/wiki`、`/browse` 直接打开对应模式的 AI 搜索（不产生模型消息）
-- **全局快捷键**：默认 `Mod+Shift+S` 打开 AI 搜索，可在 DSH 的键盘快捷键设置里修改
+- **搜索范围**（右上角）：网络 / 会话 / 网络与会话
+- **本机会话搜索**：显示标题、工作区、命中片段、时间；点击跳转原会话，悬停显示「工作区 - 会话」；命中关键词加粗
+- 会话全文索引关闭（DSH 默认 `openAt: never`）时自动扫描最近 60 个本机会话，中文短语也能搜到
+- 仅会话模式使用专属加载状态，不再误显示联网/精读阶段
+- **斜杠命令**：`/search`、`/wiki`、`/browse`；有选中文字时带入（不产生模型消息）
+- **快捷键**：默认 `Mod+Shift+S` 打开 AI 搜索，可在 DSH 键盘快捷键设置里修改
+- **右侧栏「AI 搜索」页签**：可从右侧栏引导/加号打开，支持多开、引擎栏与结果侧开
 
 **测试**
-- 8 个自测套件全部通过；新增会话搜索归一化、搜索范围路由、选区附加动作等断言
+- 8 个自测套件全部通过
 
 ### English
 
-**DSH 0.3 compatibility**
-- Selection Search now uses the new `conversation.chat.selection-actions` child slot, leaving the native Quote surface intact instead of replacing the quote renderer
-- Session jumps use `ctx.uiWorkspace.openSession`
-- Commands and shortcuts use `ctx.commandUi` and `ctx.shortcuts`
-- The right sidebar tab now uses DSH 0.3's built-in `ctx.sidebarRightTabs` instead of the incompatible dsh-better-sidebar
+Changes compared to the previous stable release 1.4.7.
+
+**DSH compatibility**
+- DSH 0.3: selection Search now uses `conversation.chat.selection-actions` (the native Quote surface stays); the right sidebar tab uses the built-in `ctx.sidebarRightTabs` instead of the incompatible dsh-better-sidebar; session jumps use `ctx.uiWorkspace.openSession`; commands and shortcuts use `ctx.commandUi` / `ctx.shortcuts`
+- Audited DSH 0.3.0-rc.2 / 0.4.0-alpha.1 upgrade items: rc.2 is a Computer Use build cleanup only; the 0.4 Workspace environment change is handled (mapping by sessionIds)
+- Fixed the doubled selection pill: Search now shares the native Quote capsule
 
 **Added**
-- **Search scope** (top right): Web / Sessions / Web + sessions; web results are tagged "Web" and local session results "Session"
-- **Session search**: reads local conversation history with title, workspace, matching snippet and time; clicking a result opens that session; hovering shows "workspace - session"
-- **Slash commands**: `/search`, `/wiki`, `/browse` open the matching AI Search mode without creating a model message
-- **Global shortcut**: `Mod+Shift+S` by default, customizable in DSH Keyboard shortcuts
+- **Search scope** (top right): Web / Sessions / Web + sessions
+- **Local session search**: title, workspace, matching snippet and time; click to open the session; hover shows "workspace - session"; matched keywords are bold
+- When the DSH full-text index is off (default `openAt: never`), falls back to scanning the latest 60 local sessions, including Chinese phrases
+- Session-only loading now shows a session-specific state instead of web/retrieval stages
+- **Slash commands**: `/search`, `/wiki`, `/browse` (use selected text when available, no model message)
+- **Shortcut**: `Mod+Shift+S` by default, customizable in DSH Keyboard shortcuts
+- **Right sidebar "AI Search" tab**: open from the guide/add control, with multiple tabs, engine rail and side-opening results
 
 **Testing**
-- All 8 test suites pass; added assertions for session-search normalization, scope routing and the selection-actions surface
+- All 8 test suites pass
 
 ## [1.4.7] - 2026-11-29
 
