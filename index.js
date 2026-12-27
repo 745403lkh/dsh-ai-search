@@ -15,6 +15,7 @@ import { createHistoryStore } from './lib/history.js'
 import { createSearchRouteHandler, ROUTE_PREFIX } from './lib/routes.js'
 import { createSearchService } from './lib/search.js'
 import { searchSessions } from './lib/session-search.js'
+import { searchDeepseekImages } from './lib/deepseek-image.js'
 import { createSettingsStore } from './lib/settings.js'
 import { registerCuratedSearchTool } from './lib/tool.js'
 
@@ -30,6 +31,7 @@ export function apply(ctx) {
   const history = createHistoryStore(ctx)
   const service = createSearchService(ctx, { settings, history })
   const sessionSearch = (query, limit) => searchSessions(ctx, query, limit)
+  const imageSearch = (input, signal) => searchDeepseekImages(ctx, input, signal)
 
   ctx.inject(['webServer'], (host) => {
     host.effect(() => {
@@ -37,7 +39,7 @@ export function apply(ctx) {
         return host.webServer.register({
           kind: 'prefix',
           path: ROUTE_PREFIX,
-          handler: createSearchRouteHandler(service, settings, history, sessionSearch),
+          handler: createSearchRouteHandler(service, settings, history, sessionSearch, imageSearch),
         })
       } catch (error) {
         console.error(`[${name}] HTTP 路由注册失败：`, error)

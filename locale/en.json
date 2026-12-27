@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "AI Search",
-    "description": "Three search modes: Answers, Encyclopedia and Browse. Search the web, local conversation history, or both, with one-click session jumps; includes official-site pinning, custom search APIs and models, filtered history, selection search, slash commands and a global shortcut.",
+    "description": "Four search modes: Answers, Encyclopedia, Browse, and Images (native DeepSeek text-to-image / image-to-image). Supports web/session scope, session jumps, selection search, slash commands, shortcuts and a right sidebar tab.",
     "detail": "docs/DETAIL.md"
   }
 }

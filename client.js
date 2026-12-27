@@ -22,7 +22,7 @@
       var NS = 'dsh-ai-search'
       var ROUTE = '/.dsh-ai-search'
 
-      var MODES = ['qa', 'encyclopedia', 'browse']
+      var MODES = ['qa', 'encyclopedia', 'browse', 'image']
       var BOARDS = ['all', 'article', 'video', 'image']
       var KIND_LABELS = { article: 'kindArticle', video: 'kindVideo', image: 'kindImage', all: 'kindAll' }
 
@@ -33,6 +33,7 @@
 
       /** 「选中文本搜索」全局开关与面板打开/挂起查询（选区组件与搜索页共享）。 */
       var SELECTION_SEARCH = true
+      var DEEPSEEK_IMAGE_SEARCH = true
       var SELECTION_SYNC = null
       var SELECTION_EVENT = 'dsh-ai-search:selection-search'
       var PENDING_SEARCH_QUERY = null
@@ -194,6 +195,9 @@
         modeQaHint: '摘要 + 推荐排序',
         modeEncyclopediaHint: '百科体例词条',
         modeBrowseHint: '信息流 · 三指标排序',
+        modeImage: '图片',
+        modeImageHint: 'DeepSeek 原生搜图',
+        stageImageSearch: '正在搜索图片',
         stageSearch: '联网检索',
         stageFilter: '过滤广告',
         stageRead: '精读正文',
@@ -246,6 +250,8 @@
         selectionQuote: '引用',
         selectionSearchAction: '搜索',
         selectionSearchLabel: '选中文本搜索',
+        deepseekImageSearchLabel: 'DeepSeek 原生图片搜索',
+        deepseekImageSearchHint: '在「图片」模式下以文搜图 / 以图搜图；复用 DSH 登录凭据，按成功请求计费（5 元 / 1000 次）。',
         selectionSearchHint: '选中文字时，在浮动工具栏里加一个「搜索」按钮（保留原来的引用）。关闭后使用原生引用浮层。',
         selectionNormalModeLabel: '普通模式',
         selectionModeQa: '答疑',
@@ -272,6 +278,14 @@
         sessionUntitled: '未命名会话',
         sessionUngrouped: '未分组',
         sessionSearching: '正在搜索本机会话…',
+        imageSearchTitle: 'DeepSeek 原生图片搜索',
+        imageToImageTitle: '以图搜图',
+        imageUrlPlaceholder: '粘贴图片 URL（http/https）',
+        imageUpload: '上传图片',
+        imageQueryPlaceholder: '可选：补充文字描述',
+        imageToImageSearch: '以图搜图',
+        imageClear: '清除图片',
+        imageToImageNoResults: '没有匹配的图片',
         sessionSearchingHint: '扫描最近的本机会话记录…',
         searchingBothHint: '同时搜索网络和本机会话…',
         commandSearch: '搜索',
@@ -412,6 +426,9 @@
         modeQaHint: 'Summary + ranked picks',
         modeEncyclopediaHint: 'Encyclopedia-style entry',
         modeBrowseHint: 'Feed · 3-metric ranking',
+        modeImage: 'Images',
+        modeImageHint: 'DeepSeek native image search',
+        stageImageSearch: 'Searching images',
         stageSearch: 'Retrieving',
         stageFilter: 'Filtering ads',
         stageRead: 'Reading pages',
@@ -464,6 +481,8 @@
         selectionQuote: 'Quote',
         selectionSearchAction: 'Search',
         selectionSearchLabel: 'Search selected text',
+        deepseekImageSearchLabel: 'DeepSeek native image search',
+        deepseekImageSearchHint: 'Text-to-image / image-to-image in the Images mode; reuses DSH DeepSeek credentials, billed per successful request (¥5 / 1000).',
         selectionSearchHint: 'Adds a Search button beside Quote in the selection toolbar. Turn it off to keep the native quote surface only.',
         selectionNormalModeLabel: 'Normal mode',
         selectionModeQa: 'Answers',
@@ -490,6 +509,14 @@
         sessionUntitled: 'Untitled session',
         sessionUngrouped: 'Ungrouped',
         sessionSearching: 'Searching local sessions…',
+        imageSearchTitle: 'DeepSeek native image search',
+        imageToImageTitle: 'Image-to-image search',
+        imageUrlPlaceholder: 'Paste an image URL (http/https)',
+        imageUpload: 'Upload image',
+        imageQueryPlaceholder: 'Optional text hint',
+        imageToImageSearch: 'Search by image',
+        imageClear: 'Clear image',
+        imageToImageNoResults: 'No matching images',
         sessionSearchingHint: 'Scanning recent local conversations…',
         searchingBothHint: 'Searching both the web and local sessions…',
         commandSearch: 'Search',
@@ -641,6 +668,7 @@
         qa: ['stageSearch', 'stageFilter', 'stageRead', 'stageCurate'],
         encyclopedia: ['stageEncSearch', 'stageEncFilter', 'stageEncRead', 'stageEncWrite'],
         browse: ['stageBrSearch', 'stageBrFilter', 'stageBrScore', 'stageBrRank'],
+        image: ['stageImageSearch'],
       }
 
       // ------------------------------------------------------------------
@@ -688,6 +716,9 @@
         '.ais-head .ais-scope{margin-left:auto;margin-right:6px}',
         '.ais-source-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:var(--dsw-font-xs-13);white-space:nowrap}',
         '.ais-source-session{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 12%,transparent);color:var(--dsw-alias-brand-primary)}',
+        '.ais-image-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}',
+        '.ais-image-form-title{width:100%;font-size:13px;font-weight:600}',
+        '.ais-image-form .ais-input{flex:1 1 220px;min-width:160px}',
         '.ais-session-results{display:flex;flex-direction:column;gap:10px;margin:18px 0 8px}',
         '.ais-result-stack{display:flex;flex-direction:column;gap:20px}',
         '.ais-result-head{display:flex;align-items:center;gap:8px}',
@@ -1152,6 +1183,7 @@
           { value: 'qa', label: 'modeQa', hint: 'modeQaHint' },
           { value: 'encyclopedia', label: 'modeEncyclopedia', hint: 'modeEncyclopediaHint' },
           { value: 'browse', label: 'modeBrowse', hint: 'modeBrowseHint' },
+          { value: 'image', label: 'modeImage', hint: 'modeImageHint' },
         ]
         return h(
           'div',
@@ -1708,6 +1740,112 @@
               h('span', null, format(t('totalScore'), { n: item.score })),
             ),
           ),
+        )
+      }
+
+      function ImageSearchView(props) {
+        var t = props.t
+        var result = props.result || {}
+        var images = Array.isArray(result.images) ? result.images : []
+        var imageUrlState = React.useState('')
+        var imageUrl = imageUrlState[0]
+        var setImageUrl = imageUrlState[1]
+        var imageBase64State = React.useState('')
+        var imageBase64 = imageBase64State[0]
+        var setImageBase64 = imageBase64State[1]
+        var fileNameState = React.useState('')
+        var fileName = fileNameState[0]
+        var setFileName = fileNameState[1]
+        var queryState = React.useState('')
+        var query = queryState[0]
+        var setQuery = queryState[1]
+        function onFile(event) {
+          var file = event && event.target && event.target.files ? event.target.files[0] : null
+          if (!file) return
+          setFileName(file.name || 'image')
+          setImageUrl('')
+          if (typeof FileReader === 'undefined') return
+          var reader = new FileReader()
+          reader.onload = function () {
+            var value = String(reader.result || '')
+            var comma = value.indexOf(',')
+            setImageBase64(comma >= 0 ? value.slice(comma + 1) : value)
+          }
+          reader.readAsDataURL(file)
+        }
+        function clearImage() {
+          setImageUrl('')
+          setImageBase64('')
+          setFileName('')
+        }
+        function submit(event) {
+          if (event && typeof event.preventDefault === 'function') event.preventDefault()
+          if (props.loading) return
+          if (imageUrl.trim() === '' && imageBase64 === '') return
+          var image = imageBase64 !== '' ? { base64: imageBase64 } : { url: imageUrl.trim() }
+          if (typeof props.onImageToImage === 'function') props.onImageToImage({ image: image, query: query.trim() })
+        }
+        return h(
+          'div',
+          { className: 'ais-section' },
+          h(
+            'form',
+            { className: 'ais-image-form', onSubmit: submit },
+            h('div', { className: 'ais-image-form-title' }, t('imageToImageTitle')),
+            h('input', {
+              className: 'ais-input',
+              type: 'text',
+              value: imageUrl,
+              placeholder: t('imageUrlPlaceholder'),
+              'aria-label': t('imageUrlPlaceholder'),
+              disabled: props.loading,
+              onChange: function (event) {
+                setImageUrl(event.target.value)
+                if (event.target.value !== '') setImageBase64('')
+              },
+            }),
+            h(
+              'label',
+              { className: 'ais-pref-button' },
+              t('imageUpload'),
+              h('input', {
+                type: 'file',
+                accept: 'image/*',
+                style: { display: 'none' },
+                disabled: props.loading,
+                onChange: onFile,
+              }),
+            ),
+            fileName !== '' ? h('span', { className: 'ais-pref-hint' }, fileName) : null,
+            h('input', {
+              className: 'ais-input',
+              type: 'text',
+              value: query,
+              placeholder: t('imageQueryPlaceholder'),
+              'aria-label': t('imageQueryPlaceholder'),
+              disabled: props.loading,
+              onChange: function (event) {
+                setQuery(event.target.value)
+              },
+            }),
+            h('button', {
+              type: 'submit',
+              className: 'ais-submit',
+              disabled: props.loading === true || (imageUrl.trim() === '' && imageBase64 === ''),
+            }, t('imageToImageSearch')),
+            imageUrl.trim() !== '' || imageBase64 !== ''
+              ? h('button', { type: 'button', className: 'ais-ghost', onClick: clearImage }, t('imageClear'))
+              : null,
+          ),
+          images.length === 0
+            ? h('div', { className: 'ais-empty-board' }, result.type === 'image_to_image' ? t('imageToImageNoResults') : t('browseNoResults'))
+            : h(
+                'div',
+                { className: 'ais-image-grid' },
+                images.map(function (item, index) {
+                  return h(ImageCard, { key: item.url + '#' + index, t: t, item: item })
+                }),
+              ),
         )
       }
 
@@ -2341,11 +2479,12 @@
         )
 
         var runSearch = React.useCallback(
-          function (rawQuery, nextMode, nextScope) {
+          function (rawQuery, nextMode, nextScope, extra) {
             var query = String(rawQuery === undefined ? draft : rawQuery).trim()
             var activeMode = MODES.indexOf(nextMode) === -1 ? mode : nextMode
             var activeScope = SEARCH_SCOPES.indexOf(nextScope) >= 0 ? nextScope : scope
-            if (query === '') {
+            var isImageToImage = activeMode === 'image' && extra !== undefined && extra !== null && extra.type === 'image_to_image'
+            if (query === '' && !isImageToImage) {
               setError(t('emptyQuery'))
               setStatus('error')
               return
@@ -2374,7 +2513,9 @@
               if (!mountedRef.current) return
               setStage(elapsed < 2600 ? 0 : elapsed < 9000 ? 1 : elapsed < 17000 ? 2 : 3)
             }, 350)
-            requestJson('/search', { method: 'POST', body: { query: query, mode: activeMode, scope: activeScope, uiLanguage: lang } })
+            var searchBody = { query: query, mode: activeMode, scope: activeScope, uiLanguage: lang }
+            if (extra !== undefined && extra !== null && typeof extra === 'object') searchBody = { ...searchBody, ...extra }
+            requestJson('/search', { method: 'POST', body: searchBody })
               .then(function (payload) {
                 if (!mountedRef.current) return
                 setStage(3)
@@ -2458,6 +2599,16 @@
             return undefined
           },
           [props.initialQuery, props.initialMode, runSearch],
+        )
+
+        var runImageToImage = React.useCallback(
+          function (payload) {
+            runSearch(payload && typeof payload.query === 'string' ? payload.query : '', 'image', 'web', {
+              type: 'image_to_image',
+              image: payload ? payload.image : undefined,
+            })
+          },
+          [runSearch],
         )
 
         var changeScope = React.useCallback(
@@ -2601,7 +2752,7 @@
         var loading = status === 'loading'
         var searchBar = h(SearchBar, { t: t, value: draft, loading: loading, onChange: setDraft, onSubmit: onSubmit, onCancel: cancelSearch })
         var modeTabs = showModes ? h(ModeTabs, { t: t, mode: mode, onChange: onModeChange }) : null
-        var scopeSelect = h(ScopeSelect, { t: t, scope: scope, onChange: changeScope })
+        var scopeSelect = mode === 'image' ? null : h(ScopeSelect, { t: t, scope: scope, onChange: changeScope })
 
         if (status === 'idle') {
           return withRail(
@@ -2703,6 +2854,13 @@
           })
           if (result.mode === 'session' || result.scope === 'session') {
             content = sessionBlock
+          } else if (result.mode === 'image') {
+            content = h(ImageSearchView, {
+              t: t,
+              result: result,
+              loading: loading,
+              onImageToImage: runImageToImage,
+            })
           } else if (result.mode === 'encyclopedia') {
             content = h(EncyclopediaView, {
               t: t,
@@ -3180,6 +3338,7 @@
           browseWeights: { relevance: 40, timeliness: 30, heat: 30 },
           preserveState: true,
           selectionSearch: true,
+          deepseekImageSearch: true,
           selectionSearchMode: 'encyclopedia',
           selectionSearchEngine: 'baidu',
           selectionQuestionDetect: true,
@@ -3238,6 +3397,7 @@
                   browseWeights: next.browseWeights || previous.browseWeights,
                   preserveState: next.preserveState !== false,
                   selectionSearch: next.selectionSearch !== false,
+                  deepseekImageSearch: next.deepseekImageSearch !== false,
                   selectionSearchMode: SELECTION_SEARCH_MODE_OPTIONS.indexOf(next.selectionSearchMode) >= 0 ? next.selectionSearchMode : 'encyclopedia',
                   selectionSearchEngine: typeof next.selectionSearchEngine === 'string' ? next.selectionSearchEngine : 'baidu',
                   selectionQuestionDetect: next.selectionQuestionDetect !== false,
@@ -3372,6 +3532,17 @@
             })
             OPEN_IN_SIDEBAR = next
             save({ openLinksInSidebar: next })
+          },
+          [save],
+        )
+
+        var chooseDeepseekImageSearch = React.useCallback(
+          function (next) {
+            setSettings(function (previous) {
+              return { ...previous, deepseekImageSearch: next }
+            })
+            DEEPSEEK_IMAGE_SEARCH = next
+            save({ deepseekImageSearch: next })
           },
           [save],
         )
@@ -3993,6 +4164,30 @@
                         : null,
                     )
                   : null,
+              ),
+              h(
+                'div',
+                { className: 'ais-pref-group' },
+                h(
+                  'div',
+                  { className: 'ais-pref-inline' },
+                  h(
+                    'div',
+                    { className: 'ais-pref-label-block' },
+                    h('div', { className: 'ais-pref-label' }, t('deepseekImageSearchLabel')),
+                    h('p', { className: 'ais-pref-hint' }, t('deepseekImageSearchHint')),
+                  ),
+                  h('button', {
+                    type: 'button',
+                    role: 'switch',
+                    className: 'ais-switch',
+                    'aria-checked': settings.deepseekImageSearch ? 'true' : 'false',
+                    'aria-label': t('deepseekImageSearchLabel'),
+                    onClick: function () {
+                      chooseDeepseekImageSearch(!settings.deepseekImageSearch)
+                    },
+                  }),
+                ),
               ),
               h(
                 'div',
@@ -4701,6 +4896,7 @@
                 ADAPT = payload.settings.betterSidebar !== false
                 OPEN_IN_SIDEBAR = payload.settings.openLinksInSidebar !== false
                 SELECTION_SEARCH = payload.settings.selectionSearch !== false
+                DEEPSEEK_IMAGE_SEARCH = payload.settings.deepseekImageSearch !== false
                 SELECTION_SEARCH_MODE = SELECTION_SEARCH_MODE_OPTIONS.indexOf(payload.settings.selectionSearchMode) >= 0 ? payload.settings.selectionSearchMode : 'encyclopedia'
                 SELECTION_SEARCH_ENGINE = typeof payload.settings.selectionSearchEngine === 'string' ? payload.settings.selectionSearchEngine : 'baidu'
                 SELECTION_QUESTION_DETECT = payload.settings.selectionQuestionDetect !== false

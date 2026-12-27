@@ -1,5 +1,45 @@
 # 更新日志 / Changelog
 
+## [1.6.0-beta.1] - 2026-12-27
+
+### 中文
+
+**新增**
+- **图片模式**：接入 DeepSeek 原生 Search API（2026-12-25 上线）
+  - 以文搜图：`type: text_to_image`
+  - 以图搜图：`type: image_to_image`，支持图片 URL、本地上传（base64），可选辅助文字
+  - 通过 DSH 的 `ctx.deepseekAuth` 复用 DeepSeek 账号或 API Key，无需再配密钥
+  - 返回图片缩略图、原图、来源页、标题、摘要与站点信息；结果卡片沿用现有图片网格
+  - 设置新增「DeepSeek 原生图片搜索」开关（默认开），并提示按成功请求计费（5 元 / 1000 次）
+  - 设置关闭时图片模式会返回明确错误；认证/余额/限流/接口失败均有可读提示
+- 当前模型没有多模态视觉输入，**以图搜图只把图片作为检索条件**（URL 或 base64），不做图片内容理解
+
+**兼容 DSH 0.4.0-rc.1**
+- 审计 0.4.0-alpha.1 ~ rc.1 升级项：Workspace 的 `path` 移除改用 `sessionIds` 映射（会话搜索工作区标签照常），其余变更不涉及本插件
+- 复用 0.4 的 `ctx.deepseekAuth` 认证接口
+
+**测试**
+- 9 个自测套件全部通过；新增图片搜索 Host 映射/错误、路由 image 模式、设置开关等断言
+
+### English
+
+**Added**
+- **Images mode** using the native DeepSeek Search API (launched 2026-12-25)
+  - Text-to-image (`text_to_image`)
+  - Image-to-image (`image_to_image`): image URL or local upload (base64), optional text hint
+  - Reuses DSH `ctx.deepseekAuth` (DeepSeek account or API key), no extra key needed
+  - Returns thumbnails, original image URL, source page, title, snippet and site info using the existing image grid
+  - New "DeepSeek native image search" setting (default on) with the billing note (¥5 / 1000 successful requests)
+  - Clear errors for disabled setting, authentication, insufficient balance, rate limit and API failures
+- The model has no multimodal image input here; image-to-image uses the image only as a search input (URL or base64), not image understanding
+
+**DSH 0.4.0-rc.1 compatibility**
+- Audited 0.4.0-alpha.1 ~ rc.1 upgrades: Workspace `path` removal is handled via `sessionIds` mapping (session-search workspace labels still work); no other changes affect this plugin
+- Uses the 0.4 `ctx.deepseekAuth` authentication interface
+
+**Testing**
+- All 9 test suites pass; added image-search Host normalization/errors, image route mode and settings-toggle assertions
+
 ## [1.5.0] - 2026-12-25
 
 对比上一正式版 1.4.7 的更新。
