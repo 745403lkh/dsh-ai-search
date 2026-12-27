@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "AI Search",
-    "description": "Four search modes: Answers, Encyclopedia, Browse, and Images (native DeepSeek text-to-image / image-to-image). Supports web/session scope, session jumps, selection search, slash commands, shortcuts and a right sidebar tab.",
+    "description": "Four search modes: Answers, Encyclopedia, Browse (native DeepSeek text-to-image for the Images board), and Images (image-to-image). Supports web/session scope, session jumps, selection search, slash commands, shortcuts and a right sidebar tab.",
     "detail": "docs/DETAIL.md"
   }
 }

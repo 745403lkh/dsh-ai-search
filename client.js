@@ -1748,16 +1748,16 @@
         var result = props.result || {}
         var images = Array.isArray(result.images) ? result.images : []
         var imageUrlState = React.useState('')
-        var imageUrl = imageUrlState[0]
+        var imageUrl = typeof imageUrlState[0] === 'string' ? imageUrlState[0] : ''
         var setImageUrl = imageUrlState[1]
         var imageBase64State = React.useState('')
-        var imageBase64 = imageBase64State[0]
+        var imageBase64 = typeof imageBase64State[0] === 'string' ? imageBase64State[0] : ''
         var setImageBase64 = imageBase64State[1]
         var fileNameState = React.useState('')
-        var fileName = fileNameState[0]
+        var fileName = typeof fileNameState[0] === 'string' ? fileNameState[0] : ''
         var setFileName = fileNameState[1]
         var queryState = React.useState('')
-        var query = queryState[0]
+        var query = typeof queryState[0] === 'string' ? queryState[0] : ''
         var setQuery = queryState[1]
         function onFile(event) {
           var file = event && event.target && event.target.files ? event.target.files[0] : null
@@ -1838,7 +1838,7 @@
               : null,
           ),
           images.length === 0
-            ? h('div', { className: 'ais-empty-board' }, result.type === 'image_to_image' ? t('imageToImageNoResults') : t('browseNoResults'))
+            ? (props.idle === true ? null : h('div', { className: 'ais-empty-board' }, result.type === 'image_to_image' ? t('imageToImageNoResults') : t('browseNoResults')))
             : h(
                 'div',
                 { className: 'ais-image-grid' },
@@ -2611,6 +2611,16 @@
           [runSearch],
         )
 
+        var changeBoard = React.useCallback(
+          function (next) {
+            setBoard(next)
+            if (next === 'image' && mode === 'browse' && lastQueryRef.current !== '' && status !== 'idle') {
+              runSearch(lastQueryRef.current, 'browse', scope, { imageBoard: true })
+            }
+          },
+          [mode, scope, status, runSearch],
+        )
+
         var changeScope = React.useCallback(
           function (next) {
             if (SEARCH_SCOPES.indexOf(next) < 0 || next === scope) return
@@ -2645,9 +2655,9 @@
               openUrl(engineSearchUrl(current, query))
               return
             }
-            runSearch(draft, mode, scope)
+            runSearch(draft, mode, scope, mode === 'browse' && board === 'image' ? { imageBoard: true } : undefined)
           },
-          [runSearch, draft, mode, scope, engine, t],
+          [runSearch, draft, mode, scope, board, engine, t],
         )
 
         /** 嵌入更好的侧边栏时，页面外面包一层竖向搜索引擎栏。 */
@@ -2669,9 +2679,9 @@
               openUrl(engineSearchUrl(current, item))
               return
             }
-            runSearch(item, mode, scope)
+            runSearch(item, mode, scope, mode === 'browse' && board === 'image' ? { imageBoard: true } : undefined)
           },
-          [runSearch, mode, scope, engine],
+          [runSearch, mode, scope, board, engine],
         )
 
         var onModeChange = React.useCallback(
@@ -2750,10 +2760,36 @@
           return historySourceOf(entry) === historyFilter
         })
         var loading = status === 'loading'
-        var searchBar = h(SearchBar, { t: t, value: draft, loading: loading, onChange: setDraft, onSubmit: onSubmit, onCancel: cancelSearch })
+        var searchBar = mode === 'image' ? null : h(SearchBar, { t: t, value: draft, loading: loading, onChange: setDraft, onSubmit: onSubmit, onCancel: cancelSearch })
         var modeTabs = showModes ? h(ModeTabs, { t: t, mode: mode, onChange: onModeChange }) : null
         var scopeSelect = mode === 'image' ? null : h(ScopeSelect, { t: t, scope: scope, onChange: changeScope })
 
+        if (status === 'idle' && mode === 'image') {
+          return withRail(
+            h(
+              'div',
+              { className: 'ais-page' },
+              h(
+                'div',
+                { className: 'ais-inner' },
+                h(
+                  'header',
+                  { className: 'ais-head' },
+                  h('div', { className: 'ais-logo' }, h(SearchGlyph, { size: 17 })),
+                  h('h1', { className: 'ais-title' }, t('title')),
+                ),
+                showModes ? h('div', { className: 'ais-mode-bar' }, modeTabs) : null,
+                h(ImageSearchView, {
+                  t: t,
+                  result: { type: 'image_to_image' },
+                  idle: true,
+                  loading: loading,
+                  onImageToImage: runImageToImage,
+                }),
+              ),
+            ),
+          )
+        }
         if (status === 'idle') {
           return withRail(
             h(
@@ -2885,7 +2921,7 @@
               t: t,
               result: result,
               board: board,
-              onBoardChange: setBoard,
+              onBoardChange: changeBoard,
               loadingMore: nextLoading,
               nextError: nextError,
               onNextPage: onNextPage,
