@@ -1,5 +1,19 @@
 # 更新日志 / Changelog
 
+## [1.6.0-beta.4] - 2026-12-27
+
+### 中文
+**修复**
+- 侧栏以图搜图时拖入图片会被对话的全局 drop 拦截：在捕获阶段（window capture）接管投放区内拖放并阻止冒泡
+**新增**
+- 图片卡片：点击**图片**打开大图预览（可点遮罩/×关闭），点击**标题或来源站名**才打开网页；文搜图与图搜图共用
+
+### English
+**Fixed**
+- Dragging an image into the sidebar image-to-image form was intercepted by the conversation's global drop handler; the form now captures drag/drop in window capture phase and stops propagation
+**Added**
+- Image cards: click the **image** to open a lightbox preview (close via overlay/×), click the **title or source site name** to open the page; shared by text-to-image and image-to-image results
+
 ## [1.6.0-beta.3] - 2026-12-27
 
 ### 中文

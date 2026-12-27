@@ -290,6 +290,8 @@
         imageFileTooLarge: '图片超过 32 MiB',
         imageFileType: '仅支持 JPEG / PNG / GIF / WebP',
         imageDropInvalid: '无法识别拖入的内容，请拖入图片文件或 http(s) 图片链接',
+        imagePreview: '点击放大图片',
+        imageClose: '关闭图片',
         sessionSearchingHint: '扫描最近的本机会话记录…',
         searchingBothHint: '同时搜索网络和本机会话…',
         commandSearch: '搜索',
@@ -525,6 +527,8 @@
         imageFileTooLarge: 'Image exceeds 32 MiB',
         imageFileType: 'Only JPEG / PNG / GIF / WebP are supported',
         imageDropInvalid: 'Could not use the dropped item; drop an image file or an http(s) image URL',
+        imagePreview: 'Click to enlarge image',
+        imageClose: 'Close image',
         sessionSearchingHint: 'Scanning recent local conversations…',
         searchingBothHint: 'Searching both the web and local sessions…',
         commandSearch: 'Search',
@@ -728,6 +732,12 @@
         '.ais-image-form-title{width:100%;font-size:13px;font-weight:600}',
         '.ais-image-form .ais-input{flex:1 1 220px;min-width:160px}',
         '.ais-image-form-dragging{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,var(--dsw-alias-bg-layer-1))}',
+        '.ais-image-box{border:0;padding:0;cursor:zoom-in;font:inherit}',
+        '.ais-image-title{text-decoration:underline;text-underline-offset:2px}',
+        '.ais-image-source{text-decoration:underline;text-underline-offset:2px}',
+        '.ais-lightbox{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:32px;background:rgba(0,0,0,.78);cursor:zoom-out}',
+        '.ais-lightbox-image{max-width:92vw;max-height:86vh;object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}',
+        '.ais-lightbox-close{position:fixed;top:18px;right:24px;width:36px;height:36px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:24px;line-height:32px;cursor:pointer}',
         '.ais-image-drop-hint{width:100%;color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xs-13)}',
         '.ais-image-error{width:100%;color:var(--dsw-alias-error-primary,var(--dsw-alias-label-primary));font:var(--dsw-font-xs-13)}',
         '.ais-session-results{display:flex;flex-direction:column;gap:10px;margin:18px 0 8px}',
@@ -1730,27 +1740,70 @@
       function ImageCard(props) {
         var t = props.t
         var item = props.item
+        var previewState = React.useState(false)
+        var preview = previewState[0] === true
+        var setPreview = previewState[1]
         if (!item.thumbnail) return null
         return h(
-          'a',
-          linkProps('ais-image-card', item.url, item.url),
+          React.Fragment,
+          null,
           h(
             'div',
-            { className: 'ais-image-box' },
-            h('img', { src: item.thumbnail, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' }),
-          ),
-          h(
-            'div',
-            { className: 'ais-image-info' },
-            h('span', { className: 'ais-image-title' }, item.title),
+            { className: 'ais-image-card' },
             h(
-              'span',
-              { className: 'ais-image-meta' },
-              h('span', null, item.domain),
-              item.official === true ? h('span', { className: 'ais-official' }, t('officialLabel')) : null,
-              h('span', null, format(t('totalScore'), { n: item.score })),
+              'button',
+              {
+                type: 'button',
+                className: 'ais-image-box',
+                title: t('imagePreview'),
+                'aria-label': t('imagePreview'),
+                onClick: function () {
+                  setPreview(true)
+                },
+              },
+              h('img', { src: item.thumbnail, alt: item.imageAlt || item.title || '', loading: 'lazy', referrerPolicy: 'no-referrer' }),
+            ),
+            h(
+              'div',
+              { className: 'ais-image-info' },
+              h('a', linkProps('ais-image-title', item.url, item.url), item.title),
+              h(
+                'span',
+                { className: 'ais-image-meta' },
+                h('a', linkProps('ais-image-source', item.url, item.url), item.domain),
+                item.official === true ? h('span', { className: 'ais-official' }, t('officialLabel')) : null,
+                h('span', null, format(t('totalScore'), { n: item.score })),
+              ),
             ),
           ),
+          preview
+            ? h(
+                'div',
+                {
+                  className: 'ais-lightbox',
+                  role: 'dialog',
+                  'aria-modal': 'true',
+                  'aria-label': t('imagePreview'),
+                  onClick: function () {
+                    setPreview(false)
+                  },
+                },
+                h('img', {
+                  className: 'ais-lightbox-image',
+                  src: item.original || item.thumbnail,
+                  alt: item.imageAlt || item.title || '',
+                }),
+                h('button', {
+                  type: 'button',
+                  className: 'ais-lightbox-close',
+                  'aria-label': t('imageClose'),
+                  onClick: function (event) {
+                    if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                    setPreview(false)
+                  },
+                }, '×'),
+              )
+            : null,
         )
       }
 
@@ -1776,6 +1829,7 @@
         var fileErrorState = React.useState('')
         var fileError = typeof fileErrorState[0] === 'string' ? fileErrorState[0] : ''
         var setFileError = fileErrorState[1]
+        var formRef = React.useRef(null)
         function readFile(file) {
           if (!file) return
           if (file.size > 32 * 1024 * 1024) {
@@ -1810,10 +1864,7 @@
           setFileError('')
           return true
         }
-        function onDrop(event) {
-          if (event && typeof event.preventDefault === 'function') event.preventDefault()
-          setDragging(false)
-          var data = event ? event.dataTransfer : null
+        function handleDropData(data) {
           if (!data) return
           if (data.files && data.files.length > 0) {
             readFile(data.files[0])
@@ -1822,6 +1873,44 @@
           var text = (typeof data.getData === 'function' ? data.getData('text/uri-list') || data.getData('text/plain') : '') || ''
           if (!applyUrlText(text.split('\n')[0])) setFileError(t('imageDropInvalid'))
         }
+        function onDrop(event) {
+          if (event && typeof event.preventDefault === 'function') event.preventDefault()
+          setDragging(false)
+          handleDropData(event ? event.dataTransfer : null)
+        }
+        React.useEffect(
+          function () {
+            if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined
+            function insideForm(event) {
+              var form = formRef.current
+              if (!form || !event) return false
+              if (typeof event.composedPath === 'function' && event.composedPath().indexOf(form) >= 0) return true
+              var target = event.target
+              return target !== null && target !== undefined && typeof form.contains === 'function' && form.contains(target)
+            }
+            function onWindowDrag(event) {
+              if (!insideForm(event)) return
+              if (typeof event.preventDefault === 'function') event.preventDefault()
+              if (typeof event.stopPropagation === 'function') event.stopPropagation()
+              if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation()
+              if (event.type === 'dragover' || event.type === 'dragenter') {
+                setDragging(true)
+                return
+              }
+              setDragging(false)
+              handleDropData(event.dataTransfer)
+            }
+            window.addEventListener('dragenter', onWindowDrag, true)
+            window.addEventListener('dragover', onWindowDrag, true)
+            window.addEventListener('drop', onWindowDrag, true)
+            return function () {
+              window.removeEventListener('dragenter', onWindowDrag, true)
+              window.removeEventListener('dragover', onWindowDrag, true)
+              window.removeEventListener('drop', onWindowDrag, true)
+            }
+          },
+          [t],
+        )
         function onPaste(event) {
           var data = event ? event.clipboardData : null
           if (!data) return
@@ -1869,6 +1958,7 @@
             'form',
             {
               className: 'ais-image-form' + (dragging ? ' ais-image-form-dragging' : ''),
+              ref: formRef,
               onSubmit: submit,
               onDragOver: function (event) {
                 if (event && typeof event.preventDefault === 'function') event.preventDefault()
