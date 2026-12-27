@@ -286,6 +286,10 @@
         imageToImageSearch: '以图搜图',
         imageClear: '清除图片',
         imageToImageNoResults: '没有匹配的图片',
+        imageDropHint: '也可以把图片或图片链接拖到这里，或 Ctrl+V 粘贴',
+        imageFileTooLarge: '图片超过 32 MiB',
+        imageFileType: '仅支持 JPEG / PNG / GIF / WebP',
+        imageDropInvalid: '无法识别拖入的内容，请拖入图片文件或 http(s) 图片链接',
         sessionSearchingHint: '扫描最近的本机会话记录…',
         searchingBothHint: '同时搜索网络和本机会话…',
         commandSearch: '搜索',
@@ -517,6 +521,10 @@
         imageToImageSearch: 'Search by image',
         imageClear: 'Clear image',
         imageToImageNoResults: 'No matching images',
+        imageDropHint: 'You can also drop an image or image URL here, or paste with Ctrl+V',
+        imageFileTooLarge: 'Image exceeds 32 MiB',
+        imageFileType: 'Only JPEG / PNG / GIF / WebP are supported',
+        imageDropInvalid: 'Could not use the dropped item; drop an image file or an http(s) image URL',
         sessionSearchingHint: 'Scanning recent local conversations…',
         searchingBothHint: 'Searching both the web and local sessions…',
         commandSearch: 'Search',
@@ -719,6 +727,9 @@
         '.ais-image-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}',
         '.ais-image-form-title{width:100%;font-size:13px;font-weight:600}',
         '.ais-image-form .ais-input{flex:1 1 220px;min-width:160px}',
+        '.ais-image-form-dragging{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,var(--dsw-alias-bg-layer-1))}',
+        '.ais-image-drop-hint{width:100%;color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xs-13)}',
+        '.ais-image-error{width:100%;color:var(--dsw-alias-error-primary,var(--dsw-alias-label-primary));font:var(--dsw-font-xs-13)}',
         '.ais-session-results{display:flex;flex-direction:column;gap:10px;margin:18px 0 8px}',
         '.ais-result-stack{display:flex;flex-direction:column;gap:20px}',
         '.ais-result-head{display:flex;align-items:center;gap:8px}',
@@ -1759,9 +1770,23 @@
         var queryState = React.useState('')
         var query = typeof queryState[0] === 'string' ? queryState[0] : ''
         var setQuery = queryState[1]
-        function onFile(event) {
-          var file = event && event.target && event.target.files ? event.target.files[0] : null
+        var draggingState = React.useState(false)
+        var dragging = draggingState[0] === true
+        var setDragging = draggingState[1]
+        var fileErrorState = React.useState('')
+        var fileError = typeof fileErrorState[0] === 'string' ? fileErrorState[0] : ''
+        var setFileError = fileErrorState[1]
+        function readFile(file) {
           if (!file) return
+          if (file.size > 32 * 1024 * 1024) {
+            setFileError(t('imageFileTooLarge'))
+            return
+          }
+          if (file.type && !/^image\/(jpeg|png|gif|webp)$/i.test(file.type)) {
+            setFileError(t('imageFileType'))
+            return
+          }
+          setFileError('')
           setFileName(file.name || 'image')
           setImageUrl('')
           if (typeof FileReader === 'undefined') return
@@ -1773,10 +1798,62 @@
           }
           reader.readAsDataURL(file)
         }
+        function onFile(event) {
+          readFile(event && event.target && event.target.files ? event.target.files[0] : null)
+        }
+        function applyUrlText(raw) {
+          var value = String(raw || '').trim()
+          if (!/^https?:\/\//i.test(value)) return false
+          setImageUrl(value)
+          setImageBase64('')
+          setFileName('')
+          setFileError('')
+          return true
+        }
+        function onDrop(event) {
+          if (event && typeof event.preventDefault === 'function') event.preventDefault()
+          setDragging(false)
+          var data = event ? event.dataTransfer : null
+          if (!data) return
+          if (data.files && data.files.length > 0) {
+            readFile(data.files[0])
+            return
+          }
+          var text = (typeof data.getData === 'function' ? data.getData('text/uri-list') || data.getData('text/plain') : '') || ''
+          if (!applyUrlText(text.split('\n')[0])) setFileError(t('imageDropInvalid'))
+        }
+        function onPaste(event) {
+          var data = event ? event.clipboardData : null
+          if (!data) return
+          if (data.files && data.files.length > 0) {
+            if (typeof event.preventDefault === 'function') event.preventDefault()
+            readFile(data.files[0])
+            return
+          }
+          var items = data.items || []
+          for (var index = 0; index < items.length; index += 1) {
+            if (items[index] && items[index].kind === 'file' && typeof items[index].getAsFile === 'function') {
+              var pasted = items[index].getAsFile()
+              if (pasted) {
+                if (typeof event.preventDefault === 'function') event.preventDefault()
+                readFile(pasted)
+                return
+              }
+            }
+          }
+          if (data.files && data.files.length === 0 && data.getData) {
+            var text = data.getData('text/plain') || ''
+            if (/^https?:\/\//i.test(text.trim())) {
+              event.preventDefault()
+              applyUrlText(text.trim())
+            }
+          }
+        }
         function clearImage() {
           setImageUrl('')
           setImageBase64('')
           setFileName('')
+          setFileError('')
         }
         function submit(event) {
           if (event && typeof event.preventDefault === 'function') event.preventDefault()
@@ -1790,8 +1867,21 @@
           { className: 'ais-section' },
           h(
             'form',
-            { className: 'ais-image-form', onSubmit: submit },
+            {
+              className: 'ais-image-form' + (dragging ? ' ais-image-form-dragging' : ''),
+              onSubmit: submit,
+              onDragOver: function (event) {
+                if (event && typeof event.preventDefault === 'function') event.preventDefault()
+                setDragging(true)
+              },
+              onDragLeave: function () {
+                setDragging(false)
+              },
+              onDrop: onDrop,
+              onPaste: onPaste,
+            },
             h('div', { className: 'ais-image-form-title' }, t('imageToImageTitle')),
+            h('div', { className: 'ais-image-drop-hint' }, t('imageDropHint')),
             h('input', {
               className: 'ais-input',
               type: 'text',
@@ -1802,6 +1892,7 @@
               onChange: function (event) {
                 setImageUrl(event.target.value)
                 if (event.target.value !== '') setImageBase64('')
+                if (fileError !== '') setFileError('')
               },
             }),
             h(
@@ -1817,6 +1908,7 @@
               }),
             ),
             fileName !== '' ? h('span', { className: 'ais-pref-hint' }, fileName) : null,
+            fileError !== '' ? h('span', { className: 'ais-image-error', role: 'alert' }, fileError) : null,
             h('input', {
               className: 'ais-input',
               type: 'text',
@@ -2502,7 +2594,7 @@
             setCopied(false)
             setRemovedOpen(false)
             setSourcesOpen(false)
-            setBoard('all')
+            if (!(extra !== undefined && extra !== null && extra.imageBoard === true)) setBoard('all')
             setNextError('')
             setNextLoading(false)
             var controller = new AbortController()

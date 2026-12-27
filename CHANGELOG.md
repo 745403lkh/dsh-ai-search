@@ -1,5 +1,25 @@
 # 更新日志 / Changelog
 
+## [1.6.0-beta.3] - 2026-12-27
+
+### 中文
+**修复**
+- 浏览 → 图片板块点击后被搜索逻辑重置回「综合」的问题：带 `imageBoard` 的请求不再执行 `setBoard('all')`，图片板块能正常停留并显示原生以文搜图结果
+
+**新增**
+- 独立「图片」（以图搜图）支持**拖拽图片文件 / 图片链接**到投放区，或 **Ctrl+V 粘贴**图片
+- 支持 JPEG / PNG / GIF / WebP 文件，限制 32 MiB；URL 仅接受 http(s)
+- 拖入时投放区高亮，错误显示在表单内
+
+### English
+**Fixed**
+- Clicking Browse → Images no longer snaps back to All: requests with `imageBoard` skip `setBoard('all')`, so the native text-to-image board stays selected
+
+**Added**
+- Standalone Images (image-to-image) accepts **dropped image files / image URLs** and **Ctrl+V pasted images**
+- JPEG / PNG / GIF / WebP, up to 32 MiB; URLs must be http(s)
+- Drop zone highlights while dragging and shows validation errors inline
+
 ## [1.6.0-beta.2] - 2026-12-27
 
 ### 中文
