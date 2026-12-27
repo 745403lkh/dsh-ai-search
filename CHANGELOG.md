@@ -1,5 +1,17 @@
 # 更新日志 / Changelog
 
+## [1.6.0-beta.5] - 2026-12-27
+
+### 中文
+**新增**
+- 图片卡片与放大预览支持**右键**打开菜单，选择「下载图片」；优先 fetch 为 Blob 下载（带文件名），跨域失败时回退浏览器直接下载/打开原图
+- 文搜图与图搜图共用；文件名取自标题，自动保留/补全图片扩展名
+
+### English
+**Added**
+- Right-click an image card or the lightbox to open a menu with **Download image**; downloads via fetch Blob with a filename, falling back to the browser's direct download/open when cross-origin fetch fails
+- Shared by text-to-image and image-to-image; the filename comes from the title with a preserved/inferred extension
+
 ## [1.6.0-beta.4] - 2026-12-27
 
 ### 中文

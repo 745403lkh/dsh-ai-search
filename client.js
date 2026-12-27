@@ -292,6 +292,7 @@
         imageDropInvalid: '无法识别拖入的内容，请拖入图片文件或 http(s) 图片链接',
         imagePreview: '点击放大图片',
         imageClose: '关闭图片',
+        downloadImage: '下载图片',
         sessionSearchingHint: '扫描最近的本机会话记录…',
         searchingBothHint: '同时搜索网络和本机会话…',
         commandSearch: '搜索',
@@ -529,6 +530,7 @@
         imageDropInvalid: 'Could not use the dropped item; drop an image file or an http(s) image URL',
         imagePreview: 'Click to enlarge image',
         imageClose: 'Close image',
+        downloadImage: 'Download image',
         sessionSearchingHint: 'Scanning recent local conversations…',
         searchingBothHint: 'Searching both the web and local sessions…',
         commandSearch: 'Search',
@@ -738,6 +740,10 @@
         '.ais-lightbox{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:32px;background:rgba(0,0,0,.78);cursor:zoom-out}',
         '.ais-lightbox-image{max-width:92vw;max-height:86vh;object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}',
         '.ais-lightbox-close{position:fixed;top:18px;right:24px;width:36px;height:36px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:24px;line-height:32px;cursor:pointer}',
+        '.ais-image-menu-backdrop{position:fixed;inset:0;z-index:10001}',
+        '.ais-image-menu{position:fixed;z-index:10002;min-width:140px;padding:4px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dsw-elevation-panel)}',
+        '.ais-image-menu-item{display:block;width:100%;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-primary);font:var(--dsw-font-xs-13);text-align:left;cursor:pointer}',
+        '.ais-image-menu-item:hover{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2))}',
         '.ais-image-drop-hint{width:100%;color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xs-13)}',
         '.ais-image-error{width:100%;color:var(--dsw-alias-error-primary,var(--dsw-alias-label-primary));font:var(--dsw-font-xs-13)}',
         '.ais-session-results{display:flex;flex-direction:column;gap:10px;margin:18px 0 8px}',
@@ -1737,19 +1743,86 @@
         )
       }
 
+      function imageDownloadName(item) {
+        var raw = typeof item.title === 'string' && item.title.trim() !== '' ? item.title.trim() : 'image'
+        raw = raw.replace(/[\\/:*?"<>|]+/g, '_').slice(0, 80)
+        if (/\.[a-zA-Z0-9]{2,5}$/.test(raw)) return raw
+        var url = item.original || item.thumbnail || ''
+        var pathName = ''
+        try {
+          pathName = new URL(url).pathname.split('/').filter(Boolean).pop() || ''
+        } catch (error) {
+          pathName = ''
+        }
+        var extMatch = /\.([a-zA-Z0-9]{2,5})$/.exec(pathName)
+        var ext = extMatch ? extMatch[1].toLowerCase() : 'jpg'
+        if (!/^(jpg|jpeg|png|gif|webp)$/.test(ext)) ext = 'jpg'
+        return raw + '.' + ext
+      }
+
       function ImageCard(props) {
         var t = props.t
         var item = props.item
         var previewState = React.useState(false)
         var preview = previewState[0] === true
         var setPreview = previewState[1]
+        var menuState = React.useState(null)
+        var menu = menuState[0]
+        var setMenu = menuState[1]
         if (!item.thumbnail) return null
+        function openMenu(event) {
+          if (event && typeof event.preventDefault === 'function') event.preventDefault()
+          if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+          setMenu({ x: event ? event.clientX : 0, y: event ? event.clientY : 0 })
+        }
+        function downloadImage() {
+          var url = item.original || item.thumbnail
+          setMenu(null)
+          if (!url) return
+          var name = imageDownloadName(item)
+          function fallbackOpen() {
+            try {
+              var anchor = document.createElement('a')
+              anchor.href = url
+              anchor.download = name
+              anchor.target = '_blank'
+              anchor.rel = 'noreferrer noopener'
+              document.body.appendChild(anchor)
+              anchor.click()
+              anchor.remove()
+            } catch (error) {
+              /* 忽略 */
+            }
+          }
+          try {
+            fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' })
+              .then(function (response) {
+                if (!response.ok) throw new Error('HTTP ' + response.status)
+                return response.blob()
+              })
+              .then(function (blob) {
+                var objectUrl = URL.createObjectURL(blob)
+                var anchor = document.createElement('a')
+                anchor.href = objectUrl
+                anchor.download = name
+                document.body.appendChild(anchor)
+                anchor.click()
+                anchor.remove()
+                setTimeout(function () {
+                  try { URL.revokeObjectURL(objectUrl) } catch (error) { /* 忽略 */ }
+                }, 15000)
+              })
+              .catch(fallbackOpen)
+          } catch (error) {
+            fallbackOpen()
+          }
+        }
         return h(
           React.Fragment,
           null,
           h(
             'div',
-            { className: 'ais-image-card' },
+            { className: 'ais-image-card', onContextMenu: openMenu },
             h(
               'button',
               {
@@ -1787,6 +1860,7 @@
                   onClick: function () {
                     setPreview(false)
                   },
+                  onContextMenu: openMenu,
                 },
                 h('img', {
                   className: 'ais-lightbox-image',
@@ -1802,6 +1876,30 @@
                     setPreview(false)
                   },
                 }, '×'),
+              )
+            : null,
+          menu
+            ? h(
+                React.Fragment,
+                null,
+                h('div', {
+                  className: 'ais-image-menu-backdrop',
+                  onClick: function () { setMenu(null) },
+                  onContextMenu: function (event) {
+                    if (event && typeof event.preventDefault === 'function') event.preventDefault()
+                    setMenu(null)
+                  },
+                }),
+                h(
+                  'div',
+                  { className: 'ais-image-menu', role: 'menu', style: { left: menu.x, top: menu.y } },
+                  h('button', {
+                    type: 'button',
+                    className: 'ais-image-menu-item',
+                    role: 'menuitem',
+                    onClick: downloadImage,
+                  }, t('downloadImage')),
+                ),
               )
             : null,
         )
