@@ -1,5 +1,17 @@
 # 更新日志 / Changelog
 
+## [1.6.0-beta.6] - 2026-12-28
+
+### 中文
+**新增**
+- 大图预览支持 **Ctrl + 滚轮**放大/缩小（0.5x ~ 5x，默认 1x；打开时重置）
+- 图片板块尚未加载原生结果时，右侧计数改为「**待加载**」；加载完成/回退后显示数量
+
+### English
+**Added**
+- Lightbox preview supports **Ctrl + wheel** zoom (0.5x–5x, reset to 1x on open)
+- The Browse → Images tab shows **Load on click** instead of a count until the native image board has been loaded (or fell back)
+
 ## [1.6.0-beta.5] - 2026-12-27
 
 ### 中文

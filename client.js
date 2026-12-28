@@ -292,6 +292,8 @@
         imageDropInvalid: '无法识别拖入的内容，请拖入图片文件或 http(s) 图片链接',
         imagePreview: '点击放大图片',
         imageClose: '关闭图片',
+        imageZoomHint: 'Ctrl + 滚轮缩放',
+        boardPending: '待加载',
         downloadImage: '下载图片',
         sessionSearchingHint: '扫描最近的本机会话记录…',
         searchingBothHint: '同时搜索网络和本机会话…',
@@ -530,6 +532,8 @@
         imageDropInvalid: 'Could not use the dropped item; drop an image file or an http(s) image URL',
         imagePreview: 'Click to enlarge image',
         imageClose: 'Close image',
+        imageZoomHint: 'Ctrl + wheel to zoom',
+        boardPending: 'Load on click',
         downloadImage: 'Download image',
         sessionSearchingHint: 'Scanning recent local conversations…',
         searchingBothHint: 'Searching both the web and local sessions…',
@@ -738,7 +742,9 @@
         '.ais-image-title{text-decoration:underline;text-underline-offset:2px}',
         '.ais-image-source{text-decoration:underline;text-underline-offset:2px}',
         '.ais-lightbox{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:32px;background:rgba(0,0,0,.78);cursor:zoom-out}',
-        '.ais-lightbox-image{max-width:92vw;max-height:86vh;object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}',
+        '.ais-lightbox-image{max-width:92vw;max-height:86vh;object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:transform .08s ease}',
+        '.ais-lightbox-hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:var(--dsw-font-xs-13);pointer-events:none}',
+        '.ais-board-pending{opacity:.7;font-size:11px}',
         '.ais-lightbox-close{position:fixed;top:18px;right:24px;width:36px;height:36px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:24px;line-height:32px;cursor:pointer}',
         '.ais-image-menu-backdrop{position:fixed;inset:0;z-index:10001}',
         '.ais-image-menu{position:fixed;z-index:10002;min-width:140px;padding:4px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dsw-elevation-panel)}',
@@ -1769,6 +1775,28 @@
         var menuState = React.useState(null)
         var menu = menuState[0]
         var setMenu = menuState[1]
+        var zoomState = React.useState(1)
+        var zoom = typeof zoomState[0] === 'number' && zoomState[0] > 0 ? zoomState[0] : 1
+        var setZoom = zoomState[1]
+        React.useEffect(
+          function () {
+            if (!preview || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined
+            function onWheel(event) {
+              if (!event || !event.ctrlKey) return
+              if (typeof event.preventDefault === 'function') event.preventDefault()
+              setZoom(function (previous) {
+                var baseZoom = typeof previous === 'number' && previous > 0 ? previous : 1
+                var factor = event.deltaY < 0 ? 1.1 : 1 / 1.1
+                return Math.max(0.5, Math.min(5, Math.round(baseZoom * factor * 100) / 100))
+              })
+            }
+            window.addEventListener('wheel', onWheel, { passive: false })
+            return function () {
+              window.removeEventListener('wheel', onWheel, { passive: false })
+            }
+          },
+          [preview],
+        )
         if (!item.thumbnail) return null
         function openMenu(event) {
           if (event && typeof event.preventDefault === 'function') event.preventDefault()
@@ -1831,6 +1859,7 @@
                 title: t('imagePreview'),
                 'aria-label': t('imagePreview'),
                 onClick: function () {
+                  setZoom(1)
                   setPreview(true)
                 },
               },
@@ -1866,7 +1895,9 @@
                   className: 'ais-lightbox-image',
                   src: item.original || item.thumbnail,
                   alt: item.imageAlt || item.title || '',
+                  style: { transform: 'scale(' + zoom + ')' },
                 }),
+                h('span', { className: 'ais-lightbox-hint' }, t('imageZoomHint')),
                 h('button', {
                   type: 'button',
                   className: 'ais-lightbox-close',
@@ -2137,6 +2168,7 @@
           { className: 'ais-boards', role: 'tablist' },
           BOARDS.map(function (board) {
             var count = counts[board] || 0
+            var pending = board === 'image' && props.imagePending === true
             return h(
               'button',
               {
@@ -2150,7 +2182,7 @@
                 },
               },
               t(KIND_LABELS[board] || 'kindAll'),
-              h('span', { className: 'ais-board-count' }, String(count)),
+              h('span', { className: 'ais-board-count' + (pending ? ' ais-board-pending' : '') }, pending ? t('boardPending') : String(count)),
             )
           }),
         )
@@ -2254,6 +2286,7 @@
         for (const key of BOARDS) counts[key] = ((result.boards && result.boards[key]) || []).length
         var weights = percentWeights(result.weights || { relevance: 0, timeliness: 0, heat: 0 })
         var hasMore = result.hasMore === true
+        var imagePending = DEEPSEEK_IMAGE_SEARCH === true && (result.page || 1) <= 1 && result.imageSource !== 'deepseek-native' && result.imageSource !== 'web-fallback' && result.imageSource !== 'web'
         return h(
           'div',
           { className: 'ais-section' },
@@ -2267,7 +2300,7 @@
             result.ai ? h('span', { className: 'ais-tag ais-tag-ai' }, t('aiScored')) : h('span', { className: 'ais-tag ais-tag-warn' }, t('heuristicScored')),
             h('span', { className: 'ais-tag' }, t('browseHint')),
           ),
-          h(BoardTabs, { t: t, board: board, counts: counts, onChange: props.onBoardChange }),
+          h(BoardTabs, { t: t, board: board, counts: counts, imagePending: imagePending, onChange: props.onBoardChange }),
           h(BrowseBoardContent, { t: t, board: board, items: items }),
           props.loadingMore
             ? h('div', { className: 'ais-more-note' }, t('loadingNext'))
