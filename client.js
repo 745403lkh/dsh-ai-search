@@ -1824,6 +1824,33 @@
           },
           [zoom],
         )
+        React.useEffect(
+          function () {
+            if (!preview || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined
+            function onKeyDown(event) {
+              if (!event || event.altKey || event.ctrlKey || event.metaKey) return
+              var key = event.key
+              if (key === 'ArrowLeft') {
+                if (typeof event.preventDefault === 'function') event.preventDefault()
+                if (typeof event.stopPropagation === 'function') event.stopPropagation()
+                navigate(-1)
+              } else if (key === 'ArrowRight') {
+                if (typeof event.preventDefault === 'function') event.preventDefault()
+                if (typeof event.stopPropagation === 'function') event.stopPropagation()
+                navigate(1)
+              } else if (key === 'Escape') {
+                if (typeof event.preventDefault === 'function') event.preventDefault()
+                if (typeof event.stopPropagation === 'function') event.stopPropagation()
+                closePreview()
+              }
+            }
+            window.addEventListener('keydown', onKeyDown)
+            return function () {
+              window.removeEventListener('keydown', onKeyDown)
+            }
+          },
+          [preview, index, gallery.length, zoom],
+        )
         if (!item.thumbnail) return null
         function closePreview() {
           setPreview(false)

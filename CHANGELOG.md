@@ -1,5 +1,15 @@
 # 更新日志 / Changelog
 
+## [1.6.0-beta.9] - 2026-12-28
+
+### 中文
+**新增**
+- 大图预览支持键盘操作：`←` / `→` 切换同一组图片（循环），`Esc` 关闭预览
+
+### English
+**Added**
+- Lightbox keyboard navigation: `←` / `→` switch between images in the group (wraps), `Esc` closes the preview
+
 ## [1.6.0-beta.8] - 2026-12-28
 
 ### 中文
