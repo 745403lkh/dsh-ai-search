@@ -292,7 +292,9 @@
         imageDropInvalid: '无法识别拖入的内容，请拖入图片文件或 http(s) 图片链接',
         imagePreview: '点击放大图片',
         imageClose: '关闭图片',
-        imageZoomHint: 'Ctrl + 滚轮缩放',
+        imageZoomHint: 'Ctrl + 滚轮缩放 · 放大后可拖动 · 左右滑动切换',
+        imagePrev: '上一张',
+        imageNext: '下一张',
         boardPending: '待加载',
         downloadImage: '下载图片',
         sessionSearchingHint: '扫描最近的本机会话记录…',
@@ -532,7 +534,9 @@
         imageDropInvalid: 'Could not use the dropped item; drop an image file or an http(s) image URL',
         imagePreview: 'Click to enlarge image',
         imageClose: 'Close image',
-        imageZoomHint: 'Ctrl + wheel to zoom',
+        imageZoomHint: 'Ctrl + wheel to zoom · drag after zooming · swipe left/right',
+        imagePrev: 'Previous image',
+        imageNext: 'Next image',
         boardPending: 'Load on click',
         downloadImage: 'Download image',
         sessionSearchingHint: 'Scanning recent local conversations…',
@@ -746,6 +750,9 @@
         '.ais-lightbox-hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:var(--dsw-font-xs-13);pointer-events:none}',
         '.ais-board-pending{opacity:.7;font-size:11px}',
         '.ais-lightbox-close{position:fixed;top:18px;right:24px;width:36px;height:36px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:24px;line-height:32px;cursor:pointer}',
+        '.ais-lightbox-nav{position:fixed;top:50%;transform:translateY(-50%);width:40px;height:56px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:34px;line-height:48px;cursor:pointer}',
+        '.ais-lightbox-nav-prev{left:18px}',
+        '.ais-lightbox-nav-next{right:18px}',
         '.ais-image-menu-backdrop{position:fixed;inset:0;z-index:10001}',
         '.ais-image-menu{position:fixed;z-index:10002;min-width:140px;padding:4px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dsw-elevation-panel)}',
         '.ais-image-menu-item{display:block;width:100%;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-primary);font:var(--dsw-font-xs-13);text-align:left;cursor:pointer}',
@@ -1778,6 +1785,20 @@
         var zoomState = React.useState(1)
         var zoom = typeof zoomState[0] === 'number' && zoomState[0] > 0 ? zoomState[0] : 1
         var setZoom = zoomState[1]
+        var offsetState = React.useState({ x: 0, y: 0 })
+        var rawOffset = offsetState[0]
+        var offset = rawOffset && typeof rawOffset.x === 'number' && typeof rawOffset.y === 'number' ? rawOffset : { x: 0, y: 0 }
+        var setOffset = offsetState[1]
+        var panRef = React.useRef(null)
+        var swipeRef = React.useRef(null)
+        var movedRef = React.useRef(false)
+        var gallery = Array.isArray(props.gallery) && props.gallery.length > 0 ? props.gallery : [item]
+        var initialIndex = typeof props.index === 'number' && props.index >= 0 && props.index < gallery.length ? props.index : 0
+        var indexState = React.useState(initialIndex)
+        var rawIndex = indexState[0]
+        var index = typeof rawIndex === 'number' && rawIndex >= 0 && rawIndex < gallery.length ? rawIndex : initialIndex
+        var setIndex = indexState[1]
+        var activeItem = gallery[index] || item
         React.useEffect(
           function () {
             if (!preview || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined
@@ -1797,17 +1818,104 @@
           },
           [preview],
         )
+        React.useEffect(
+          function () {
+            if (zoom <= 1) setOffset({ x: 0, y: 0 })
+          },
+          [zoom],
+        )
         if (!item.thumbnail) return null
+        function closePreview() {
+          setPreview(false)
+          setZoom(1)
+          setOffset({ x: 0, y: 0 })
+          setIndex(initialIndex)
+          panRef.current = null
+          swipeRef.current = null
+          movedRef.current = false
+        }
+        function navigate(delta) {
+          if (gallery.length < 2) return
+          var next = (index + delta + gallery.length) % gallery.length
+          setIndex(next)
+          setZoom(1)
+          setOffset({ x: 0, y: 0 })
+          panRef.current = null
+          swipeRef.current = null
+        }
+        function onLightboxDown(event) {
+          if (event && event.target && typeof event.target.closest === 'function' && event.target.closest('button')) return
+          if (event && event.button !== undefined && event.button !== 0) return
+          movedRef.current = false
+          if (zoom <= 1) {
+            swipeRef.current = {
+              id: event ? event.pointerId : undefined,
+              startX: event ? event.clientX : 0,
+              startY: event ? event.clientY : 0,
+            }
+          } else {
+            panRef.current = {
+              id: event ? event.pointerId : undefined,
+              startX: event ? event.clientX : 0,
+              startY: event ? event.clientY : 0,
+              originX: offset.x,
+              originY: offset.y,
+            }
+          }
+          try {
+            if (event && event.currentTarget && typeof event.currentTarget.setPointerCapture === 'function') {
+              event.currentTarget.setPointerCapture(event.pointerId)
+            }
+          } catch (error) {
+            /* 忽略 */
+          }
+        }
+        function onLightboxMove(event) {
+          var swipe = swipeRef.current
+          if (swipe) {
+            var sx = (event ? event.clientX : swipe.startX) - swipe.startX
+            var sy = (event ? event.clientY : swipe.startY) - swipe.startY
+            if (Math.abs(sx) > 8 || Math.abs(sy) > 8) movedRef.current = true
+            return
+          }
+          var pan = panRef.current
+          if (!pan || (event && event.pointerId !== undefined && pan.id !== undefined && pan.id !== event.pointerId)) return
+          var dx = (event ? event.clientX : pan.startX) - pan.startX
+          var dy = (event ? event.clientY : pan.startY) - pan.startY
+          if (Math.abs(dx) + Math.abs(dy) > 3) movedRef.current = true
+          setOffset({ x: pan.originX + dx, y: pan.originY + dy })
+        }
+        function onLightboxUp(event) {
+          var swipe = swipeRef.current
+          swipeRef.current = null
+          if (swipe) {
+            var dx = (event ? event.clientX : swipe.startX) - swipe.startX
+            var dy = (event ? event.clientY : swipe.startY) - swipe.startY
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+              movedRef.current = true
+              navigate(dx < 0 ? 1 : -1)
+            }
+          }
+          panRef.current = null
+          try {
+            if (event && event.currentTarget && typeof event.currentTarget.releasePointerCapture === 'function') {
+              event.currentTarget.releasePointerCapture(event.pointerId)
+            }
+          } catch (error) {
+            /* 忽略 */
+          }
+        }
         function openMenu(event) {
           if (event && typeof event.preventDefault === 'function') event.preventDefault()
           if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
           setMenu({ x: event ? event.clientX : 0, y: event ? event.clientY : 0 })
         }
         function downloadImage() {
-          var url = item.original || item.thumbnail
+          var target = preview ? activeItem : item
+          var url = target.original || target.thumbnail
           setMenu(null)
           if (!url) return
-          var name = imageDownloadName(item)
+          var name = imageDownloadName(target)
           function fallbackOpen() {
             try {
               var anchor = document.createElement('a')
@@ -1860,6 +1968,8 @@
                 'aria-label': t('imagePreview'),
                 onClick: function () {
                   setZoom(1)
+                  setOffset({ x: 0, y: 0 })
+                  setIndex(initialIndex)
                   setPreview(true)
                 },
               },
@@ -1886,17 +1996,53 @@
                   role: 'dialog',
                   'aria-modal': 'true',
                   'aria-label': t('imagePreview'),
+                  style: { touchAction: 'none' },
                   onClick: function () {
-                    setPreview(false)
+                    if (movedRef.current) {
+                      movedRef.current = false
+                      return
+                    }
+                    closePreview()
                   },
                   onContextMenu: openMenu,
+                  onPointerDown: onLightboxDown,
+                  onPointerMove: onLightboxMove,
+                  onPointerUp: onLightboxUp,
+                  onPointerCancel: onLightboxUp,
                 },
+                gallery.length > 1
+                  ? h('button', {
+                      type: 'button',
+                      className: 'ais-lightbox-nav ais-lightbox-nav-prev',
+                      'aria-label': t('imagePrev'),
+                      onClick: function (event) {
+                        if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                        navigate(-1)
+                      },
+                    }, '‹')
+                  : null,
                 h('img', {
                   className: 'ais-lightbox-image',
-                  src: item.original || item.thumbnail,
-                  alt: item.imageAlt || item.title || '',
-                  style: { transform: 'scale(' + zoom + ')' },
+                  src: activeItem.original || activeItem.thumbnail,
+                  alt: activeItem.imageAlt || activeItem.title || '',
+                  draggable: false,
+                  style: {
+                    transform: 'translate(' + offset.x + 'px, ' + offset.y + 'px) scale(' + zoom + ')',
+                    cursor: zoom > 1 ? 'grab' : 'zoom-out',
+                    userSelect: 'none',
+                  },
                 }),
+                gallery.length > 1
+                  ? h('button', {
+                      type: 'button',
+                      className: 'ais-lightbox-nav ais-lightbox-nav-next',
+                      'aria-label': t('imageNext'),
+                      onClick: function (event) {
+                        if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                        navigate(1)
+                      },
+                    }, '›')
+                  : null,
                 h('span', { className: 'ais-lightbox-hint' }, t('imageZoomHint')),
                 h('button', {
                   type: 'button',
@@ -1904,7 +2050,7 @@
                   'aria-label': t('imageClose'),
                   onClick: function (event) {
                     if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
-                    setPreview(false)
+                    closePreview()
                   },
                 }, '×'),
               )
@@ -2154,7 +2300,7 @@
                 'div',
                 { className: 'ais-image-grid' },
                 images.map(function (item, index) {
-                  return h(ImageCard, { key: item.url + '#' + index, t: t, item: item })
+                  return h(ImageCard, { key: item.url + '#' + index, t: t, item: item, gallery: images, index: index })
                 }),
               ),
         )
@@ -2201,7 +2347,7 @@
             'div',
             { className: 'ais-image-grid' },
             items.map(function (item, index) {
-              return h(ImageCard, { key: item.url + '#' + index, t: t, item: item })
+              return h(ImageCard, { key: item.url + '#' + index, t: t, item: item, gallery: items, index: index })
             }),
           )
         }
@@ -2231,7 +2377,7 @@
                     'div',
                     { className: 'ais-image-grid' },
                     group.map(function (item, index) {
-                      return h(ImageCard, { key: item.url + '#' + index, t: t, item: item })
+                      return h(ImageCard, { key: item.url + '#' + index, t: t, item: item, gallery: group, index: index })
                     }),
                   )
                 : h(

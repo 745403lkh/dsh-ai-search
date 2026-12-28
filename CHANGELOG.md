@@ -1,5 +1,31 @@
 # 更新日志 / Changelog
 
+## [1.6.0-beta.8] - 2026-12-28
+
+### 中文
+**新增**
+- 大图预览支持**左右切换**同一组图片：左右箭头按钮，或未放大时左右滑动（触摸/鼠标）
+- 切换后缩放与偏移自动复位；放大后仍可拖动平移
+- 左/右切换在浏览图片、文搜图、图搜图结果组内生效（循环切换）
+
+### English
+**Added**
+- Lightbox supports **left/right navigation** within the same image group via arrow buttons or a horizontal swipe when not zoomed
+- Zoom/offset reset on navigation; zoomed images can still be dragged to pan
+- Works in Browse image boards, text-to-image and image-to-image result groups (wraps around)
+
+## [1.6.0-beta.7] - 2026-12-28
+
+### 中文
+**新增**
+- 大图预览放大后可**拖拽/滑动平移**图片（鼠标或触摸，指针捕获）；关闭或缩回 1x 时偏移复位
+- 拖动结束不会误触遮罩关闭；单点仍可关闭
+
+### English
+**Added**
+- When zoomed in, drag/pan the lightbox image with mouse or touch (pointer capture); offset resets on close or zoom back to 1x
+- Dragging does not accidentally close the overlay; a plain click still closes
+
 ## [1.6.0-beta.6] - 2026-12-28
 
 ### 中文
