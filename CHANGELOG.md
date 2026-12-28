@@ -1,130 +1,54 @@
 # 更新日志 / Changelog
 
-## [1.6.0-beta.9] - 2026-12-28
+## [1.6.0] - 2026-12-28
+
+对比上一正式版 1.5.0 的更新。
 
 ### 中文
-**新增**
-- 大图预览支持键盘操作：`←` / `→` 切换同一组图片（循环），`Esc` 关闭预览
 
-### English
-**Added**
-- Lightbox keyboard navigation: `←` / `→` switch between images in the group (wraps), `Esc` closes the preview
+**DeepSeek 原生搜图**
+- 浏览 → 图片板块接入 DeepSeek 原生以文搜图（Search API `text_to_image`）：只在切到图片板块时请求；开关关闭或失败时回退网页图片结果
+- 独立「图片」模式只做以图搜图（`image_to_image`）：粘贴图片 URL、上传本地图片，或**拖拽图片文件 / 图片链接**到投放区、**Ctrl+V 粘贴**；可附加辅助文字
+- 上传支持 JPEG / PNG / GIF / WebP，限制 32 MiB；拖入时投放区高亮，错误在表单内提示
+- 复用 `ctx.deepseekAuth`（账号 / API Key）；设置新增原生图片搜索开关（默认开），提示计费 5 元 / 1000 次成功请求；关闭、认证、余额、限流、接口失败均有可读提示
 
-## [1.6.0-beta.8] - 2026-12-28
+**图片卡片与预览**
+- 点击**图片**打开大图预览；点击**标题或来源站名**才打开原网页
+- 大图预览支持 **Ctrl + 滚轮**缩放（0.5x–5x）、放大后**拖拽/滑动平移**
+- 支持**左右切换**同组图片：左右箭头按钮、滑动，以及键盘 **← / →**（循环切换）；`Esc` 或点遮罩/× 关闭；切换或关闭后缩放与偏移复位
+- 图片卡片与大图预览**右键 → 下载图片**：优先 fetch 为 Blob 下载（带文件名），跨域失败回退浏览器直接下载/打开原图
+- 浏览 → 图片板块尚未加载原生结果时，计数显示「待加载」
 
-### 中文
-**新增**
-- 大图预览支持**左右切换**同一组图片：左右箭头按钮，或未放大时左右滑动（触摸/鼠标）
-- 切换后缩放与偏移自动复位；放大后仍可拖动平移
-- 左/右切换在浏览图片、文搜图、图搜图结果组内生效（循环切换）
-
-### English
-**Added**
-- Lightbox supports **left/right navigation** within the same image group via arrow buttons or a horizontal swipe when not zoomed
-- Zoom/offset reset on navigation; zoomed images can still be dragged to pan
-- Works in Browse image boards, text-to-image and image-to-image result groups (wraps around)
-
-## [1.6.0-beta.7] - 2026-12-28
-
-### 中文
-**新增**
-- 大图预览放大后可**拖拽/滑动平移**图片（鼠标或触摸，指针捕获）；关闭或缩回 1x 时偏移复位
-- 拖动结束不会误触遮罩关闭；单点仍可关闭
-
-### English
-**Added**
-- When zoomed in, drag/pan the lightbox image with mouse or touch (pointer capture); offset resets on close or zoom back to 1x
-- Dragging does not accidentally close the overlay; a plain click still closes
-
-## [1.6.0-beta.6] - 2026-12-28
-
-### 中文
-**新增**
-- 大图预览支持 **Ctrl + 滚轮**放大/缩小（0.5x ~ 5x，默认 1x；打开时重置）
-- 图片板块尚未加载原生结果时，右侧计数改为「**待加载**」；加载完成/回退后显示数量
-
-### English
-**Added**
-- Lightbox preview supports **Ctrl + wheel** zoom (0.5x–5x, reset to 1x on open)
-- The Browse → Images tab shows **Load on click** instead of a count until the native image board has been loaded (or fell back)
-
-## [1.6.0-beta.5] - 2026-12-27
-
-### 中文
-**新增**
-- 图片卡片与放大预览支持**右键**打开菜单，选择「下载图片」；优先 fetch 为 Blob 下载（带文件名），跨域失败时回退浏览器直接下载/打开原图
-- 文搜图与图搜图共用；文件名取自标题，自动保留/补全图片扩展名
-
-### English
-**Added**
-- Right-click an image card or the lightbox to open a menu with **Download image**; downloads via fetch Blob with a filename, falling back to the browser's direct download/open when cross-origin fetch fails
-- Shared by text-to-image and image-to-image; the filename comes from the title with a preserved/inferred extension
-
-## [1.6.0-beta.4] - 2026-12-27
-
-### 中文
 **修复**
-- 侧栏以图搜图时拖入图片会被对话的全局 drop 拦截：在捕获阶段（window capture）接管投放区内拖放并阻止冒泡
-**新增**
-- 图片卡片：点击**图片**打开大图预览（可点遮罩/×关闭），点击**标题或来源站名**才打开网页；文搜图与图搜图共用
+- 浏览 → 图片板块点击后被搜索逻辑重置回「综合」的问题
+- 侧栏以图搜图时拖入图片被对话全局 drop 拦截：在捕获阶段接管投放区内拖放并阻止冒泡
+
+**兼容与测试**
+- 适配 DSH 0.4.0-rc.1：Workspace `path` 移除按 `sessionIds` 映射，使用 0.4 的 `ctx.deepseekAuth`
+- 9 个自测套件全部通过
 
 ### English
+
+**Native DeepSeek image search**
+- Browse → Images now uses the native Search API `text_to_image` results (requested only when the Images board is opened); falls back to web image results when disabled or unavailable
+- The standalone **Images** mode is image-to-image only (`image_to_image`): paste an image URL, upload a local file, **drag & drop image files / URLs**, or **Ctrl+V**; optional hint text
+- JPEG / PNG / GIF / WebP up to 32 MiB; the drop zone highlights while dragging and validation errors appear inline
+- Uses `ctx.deepseekAuth` (account / API key); a new setting (on by default) with the ¥5 / 1000 successful requests billing note; readable errors for disabled, auth, balance, rate limit and API failures
+
+**Image cards and lightbox**
+- Click the **image** to open the lightbox; click the **title or source site name** to open the page
+- Lightbox supports **Ctrl + wheel** zoom (0.5x–5x) and **drag/swipe panning** when zoomed in
+- **Left/right navigation** inside the same image group: arrow buttons, swipe, and keyboard **← / →** (wraps); close with `Esc`, overlay or ×; zoom/offset reset on navigation
+- **Right-click → Download image** on cards and the lightbox (fetch Blob with filename, falling back to direct browser download/open)
+- The Browse → Images tab shows **Load on click** until the native board has been loaded
+
 **Fixed**
-- Dragging an image into the sidebar image-to-image form was intercepted by the conversation's global drop handler; the form now captures drag/drop in window capture phase and stops propagation
-**Added**
-- Image cards: click the **image** to open a lightbox preview (close via overlay/×), click the **title or source site name** to open the page; shared by text-to-image and image-to-image results
+- Clicking Browse → Images no longer snaps back to All
+- Dragging an image into the sidebar form is no longer intercepted by the conversation's global drop handler
 
-## [1.6.0-beta.3] - 2026-12-27
-
-### 中文
-**修复**
-- 浏览 → 图片板块点击后被搜索逻辑重置回「综合」的问题：带 `imageBoard` 的请求不再执行 `setBoard('all')`，图片板块能正常停留并显示原生以文搜图结果
-
-**新增**
-- 独立「图片」（以图搜图）支持**拖拽图片文件 / 图片链接**到投放区，或 **Ctrl+V 粘贴**图片
-- 支持 JPEG / PNG / GIF / WebP 文件，限制 32 MiB；URL 仅接受 http(s)
-- 拖入时投放区高亮，错误显示在表单内
-
-### English
-**Fixed**
-- Clicking Browse → Images no longer snaps back to All: requests with `imageBoard` skip `setBoard('all')`, so the native text-to-image board stays selected
-
-**Added**
-- Standalone Images (image-to-image) accepts **dropped image files / image URLs** and **Ctrl+V pasted images**
-- JPEG / PNG / GIF / WebP, up to 32 MiB; URLs must be http(s)
-- Drop zone highlights while dragging and shows validation errors inline
-
-## [1.6.0-beta.2] - 2026-12-27
-
-### 中文
-
-**修正接入位置**
-- **以文搜图**放在**浏览 → 图片**板块：开启「DeepSeek 原生图片搜索」时，浏览模式的图片板块用 Search API `text_to_image` 的结果替换原网页图片结果；未开启或失败时回退网页图片
-- **独立「图片」模式只做以图搜图**：粘贴图片 URL 或上传本地图片（base64），可选辅助文字；不再在该模式显示文字搜索框
-- DeepSeek 原生搜图复用 `ctx.deepseekAuth`（账号/API Key）；设置新增开关（默认开），提示计费 5 元 / 1000 次成功请求
-- 图片接口错误（关闭、认证、余额、限流、接口失败）都有可读提示
-
-**兼容 DSH 0.4.0-rc.1**
-- Workspace `path` 移除的变更已按 `sessionIds` 映射处理（会话搜索工作区标签正常）
-- 使用 0.4 的 `ctx.deepseekAuth`；已按 rc.1 安装并验证 Host 搜索工具
-
-**测试**
-- 9 个自测套件全部通过；新增浏览图片板块 text_to_image、图片模式仅以图搜图、图片 API 归一化等断言
-
-### English
-
-**Corrected placement**
-- **Text-to-image** lives in **Browse → Images**: with "DeepSeek native image search" enabled, the browse image board is replaced by Search API `text_to_image` results; web image results remain as fallback when disabled or unavailable
-- The standalone **Images** mode now only does image-to-image (URL or local upload/base64, optional text hint); no text search box in that mode
-- Native image search reuses `ctx.deepseekAuth` (account/API key); new setting (on by default) with the ¥5 / 1000 successful requests billing note
-- Readable errors for disabled search, auth, balance, rate limit and API failures
-
-**DSH 0.4.0-rc.1 compatibility**
-- Workspace `path` removal handled via `sessionIds` mapping (session-search workspace labels work)
-- Uses the 0.4 `ctx.deepseekAuth`; installed on rc.1 and verified the Host search tool
-
-**Testing**
-- All 9 test suites pass; added assertions for Browse image-board text_to_image, image-mode-only image-to-image and image API normalization
+**Compatibility and testing**
+- DSH 0.4.0-rc.1 compatibility: workspace `path` removal mapped via `sessionIds`; uses `ctx.deepseekAuth`
+- All 9 test suites pass
 
 ## [1.5.0] - 2026-12-25
 
